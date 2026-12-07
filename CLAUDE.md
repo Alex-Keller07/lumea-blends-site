@@ -10,6 +10,7 @@
 - **Nicho:** chás artesanais para chimarrão e infusão (frutas, flores, ervas e especiarias) e a linha **Luméa Temperos** (temperos naturais).
 - **Diferencial:** tudo é feito à mão pela própria Luméa, em pequenos lotes, com combinações autorais. A marca **não** compra blends prontos de ninguém.
 - **Região:** Rio Grande do Sul (DDD 51). Região de entrega: [A DEFINIR].
+- **Endereço oficial do site:** https://lumeablends.vercel.app (publicado na Vercel a partir da branch `main`). Está definido em `astro.config.mjs` (`site`), que alimenta as tags Open Graph e o sitemap, e em `public/robots.txt`. Os endereços antigos (`lumea-blends-site.vercel.app` e `lumea-blends-site-gamma.vercel.app`) não devem mais aparecer no projeto.
 
 ## 2. Objetivo do site
 
@@ -265,4 +266,4 @@ Kit de Natal Luméa (sacolas de presente com os produtos)
 - [ ] Região de entrega e formas de pagamento
 - [ ] Respostas das perguntas frequentes
 - [ ] Depoimentos reais de clientes
-- [ ] Domínio (se houver)
+- [ ] Domínio próprio (se houver); hoje o site está em https://lumeablends.vercel.app
