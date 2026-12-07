@@ -127,7 +127,7 @@ Trabalhe uma fase de cada vez. Antes de qualquer mudança grande, explique em po
 Mesma estrutura da categoria da Serena: trilha de navegação, título, contagem, ordenação, filtros (tamanho e preço), grade de cards e "Mostrar mais".
 
 ### Card de produto
-Foto, nome em Pinyon Script dourado, ingredientes em uma linha, "a partir de R$ X", seletor de tamanho e botão **"Adicionar ao carrinho"**, que adiciona o produto no tamanho escolhido.
+Foto, nome em Pinyon Script dourado, ingredientes em uma linha, "a partir de R$ X", seletor de tamanho e botão com ícone de sacola + **"Adicionar"** (uma linha só), que adiciona o produto no tamanho escolhido.
 
 ### Página de produto
 Galeria de fotos, nome, ingredientes, sensação/sabor, como usar no chimarrão e na infusão, seletor de tamanho com preço, botão "Adicionar ao carrinho", vídeo de uso (quando houver) e "Você também vai gostar".
@@ -135,7 +135,9 @@ Galeria de fotos, nome, ingredientes, sensação/sabor, como usar no chimarrão 
 ### Carrinho (finaliza no WhatsApp)
 - Código: `src/components/Carrinho.astro` (janelas e comportamento) e `src/data/carrinho.js` (preço em R$, mensagem do pedido, sugestões).
 - Se o mesmo produto no mesmo tamanho já estiver no carrinho, aumenta a quantidade em vez de duplicar.
-- **Janela "Adicionado ao carrinho"** (sobe de baixo): produto adicionado + "Combina com *você*" com 2 sugestões que não estão no carrinho (chá → outro chá + um tempero; tempero → outro tempero + um chá; kit → os mais amados). A ordem de preferência fica no campo `sugestoes` de cada produto em `produtos.json`. Fecha no X, tocando fora ou arrastando para baixo.
+- **Janela "Adicionado!"** (sobe de baixo, compacta, no máximo 60% da tela): ✓ "Adicionado!" + X (40px); o produto em uma linha (miniatura de 56px, nome e tamanho); "Combina com *você*" com 2 sugestões lado a lado em mini cards (miniatura, nome e botão "+"); botão "Ver carrinho" e o link de texto "Continuar comprando". Fecha no X, tocando fora ou arrastando para baixo.
+- **Sugestões:** NUNCA sugerir produto que já está no carrinho; se não sobrar nenhuma, a seção "Combina com você" some. Regra: chá → outro chá + um tempero; tempero → outro tempero + um chá; kit → os mais amados. A ordem de preferência fica no campo `sugestoes` de cada produto em `produtos.json`.
+- **Preço não cadastrado:** a linha de preço simplesmente não aparece (cards, sugestões e carrinho); nada de "Preço a definir". No carrinho, se nenhum item tiver preço, no lugar do total aparece "Os valores serão confirmados pela Luméa no WhatsApp." Quando os preços forem cadastrados em `produtos.json`, tudo volta a aparecer sozinho.
 - **Painel "Seu carrinho"** (entra pela direita, tela cheia no celular): itens com − / + / lixeira, campos opcionais (nome, bairro e cidade, entrega ou retirada, observação), total fixo embaixo e botão "Comprar pelo WhatsApp".
 - Depois de abrir o WhatsApp o carrinho **não** é esvaziado sozinho: aparece "Pedido enviado? Limpar carrinho".
 - O carrinho fica salvo no navegador (localStorage, chave `lumea-carrinho-v1`).
@@ -252,16 +254,15 @@ Kit de Natal Luméa (sacolas de presente com os produtos)
 | Qualquer outro | Oi! Vim pelo site da Luméa e quero saber mais 🌿 |
 
 ### Mensagem do pedido (carrinho)
-Montada por `montarMensagemPedido` em `src/data/carrinho.js`. Exemplo (preços só ilustrativos):
+Montada por `montarMensagemPedido` em `src/data/carrinho.js`, um produto por linha. Exemplos (preços só ilustrativos):
 
+Com preço:
 ```
 Olá, Luméa! 🌿 Quero fazer este pedido pelo site:
 
 🛍️ *Meu pedido*
-1. Doce Descoberta – Sachê 20g
-   2 x R$ 15,00 = R$ 30,00
-2. Pega Marido – Pote 100g
-   1 x R$ 18,00 = R$ 18,00
+• 2x Doce Descoberta (Sachê 20g) — R$ 30,00
+• 1x Pega Marido (Pote 100g) — R$ 18,00
 
 💰 *Total: R$ 48,00*
 
@@ -271,9 +272,18 @@ Olá, Luméa! 🌿 Quero fazer este pedido pelo site:
 📝 Obs.: é para presente
 ```
 
-- Preços no formato brasileiro (R$ 15,00).
-- As linhas de nome, bairro/cidade, entrega/retirada e observação só aparecem se a pessoa preencheu.
-- Item sem preço definido: "valor a confirmar". Total: "Total parcial: R$ X,XX + itens a confirmar" se alguns itens tiverem preço; "Total: a confirmar" se nenhum tiver.
+Sem preço:
+```
+🛍️ *Meu pedido*
+• 1x Doce Descoberta (Sachê 20g)
+• 1x Pega Marido (Pote 100g)
+
+Valores a confirmar 🌿
+```
+
+- Preços no formato brasileiro (R$ 15,00); o valor da linha é quantidade × preço.
+- Se só alguns itens tiverem preço: o preço aparece só neles e a mensagem termina com "💰 *Total parcial: R$ X,XX* + itens a confirmar".
+- As linhas de nome, bairro/cidade, entrega/retirada e observação ficam no fim e só aparecem se a pessoa preencheu.
 
 ---
 

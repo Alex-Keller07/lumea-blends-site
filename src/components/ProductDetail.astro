@@ -75,7 +75,7 @@ const relacionados = produtosTodos.filter(
           <select class="card-produto__tamanho" aria-label={`Tamanho de ${produto.nome}`}>
             {produto.tamanhos.map((t) => (
               <option value={t.nome}>
-                {t.nome} {t.preco ? `— R$ ${t.preco.toFixed(2).replace(".", ",")}` : "— preço a definir"}
+                {t.nome}{typeof t.preco === "number" ? ` — R$ ${t.preco.toFixed(2).replace(".", ",")}` : ""}
               </option>
             ))}
           </select>
@@ -84,6 +84,7 @@ const relacionados = produtosTodos.filter(
         )}
 
         <button type="button" class="botao botao--bloco card-produto__adicionar" data-adicionar-carrinho data-slug={produto.slug}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z" /><path d="M9 10V6.5a3 3 0 0 1 6 0V10" /></svg>
           Adicionar ao carrinho
         </button>
       </div>

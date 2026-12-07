@@ -28,33 +28,38 @@ export function calcularTotal(itens) {
   return { soma, temSemPreco, temComPreco };
 }
 
-/** Texto do total, igual no carrinho e na mensagem. */
+/**
+ * Texto do total no carrinho:
+ * - todos com preço: "Total: R$ 48,00"
+ * - só alguns: "Total parcial: R$ 18,00 + itens a confirmar"
+ * - nenhum: aviso de que a Luméa confirma os valores no WhatsApp
+ */
 export function textoTotal(itens) {
   const { soma, temSemPreco, temComPreco } = calcularTotal(itens);
   if (!temSemPreco) return `Total: ${formatarPreco(soma)}`;
-  if (!temComPreco) return "Total: a confirmar";
+  if (!temComPreco) return "Os valores serão confirmados pela Luméa no WhatsApp.";
   return `Total parcial: ${formatarPreco(soma)} + itens a confirmar`;
 }
 
 /**
- * Monta a mensagem do pedido.
+ * Monta a mensagem do pedido (um produto por linha).
+ * itens: [{ nome, tamanho, preco (number|null), quantidade }]
  * dados: { nome, bairro, entrega ("Entrega" | "Retirada" | ""), obs }
  */
 export function montarMensagemPedido(itens, dados = {}) {
   const linhas = ["Olá, Luméa! 🌿 Quero fazer este pedido pelo site:", "", "🛍️ *Meu pedido*"];
 
-  itens.forEach((item, i) => {
-    linhas.push(`${i + 1}. ${item.nome} – ${item.tamanho}`);
-    if (typeof item.preco === "number") {
-      linhas.push(
-        `   ${item.quantidade} x ${formatarPreco(item.preco)} = ${formatarPreco(item.preco * item.quantidade)}`
-      );
-    } else {
-      linhas.push(`   ${item.quantidade} x valor a confirmar`);
-    }
-  });
+  for (const item of itens) {
+    let linha = `• ${item.quantidade}x ${item.nome} (${item.tamanho})`;
+    if (typeof item.preco === "number") linha += ` — ${formatarPreco(item.preco * item.quantidade)}`;
+    linhas.push(linha);
+  }
 
-  linhas.push("", `💰 *${textoTotal(itens)}*`);
+  const { soma, temSemPreco, temComPreco } = calcularTotal(itens);
+  linhas.push("");
+  if (!temSemPreco) linhas.push(`💰 *Total: ${formatarPreco(soma)}*`);
+  else if (!temComPreco) linhas.push("Valores a confirmar 🌿");
+  else linhas.push(`💰 *Total parcial: ${formatarPreco(soma)}* + itens a confirmar`);
 
   const extras = [];
   const limpo = (t) => (t ?? "").toString().trim();
