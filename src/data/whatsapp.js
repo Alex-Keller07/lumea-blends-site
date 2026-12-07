@@ -1,5 +1,10 @@
+// ============================================================
+// ⚠️ AVISO: número de WhatsApp PROVISÓRIO (placeholder).
+// [A DEFINIR]: substituir pelo número real da Luméa (DDD 51,
+// celular com 9 dígitos) antes da publicação final.
+// ============================================================
+
 // Número e mensagens do WhatsApp, centralizados aqui.
-// [A DEFINIR]: confirmar o número com DDD 51 e 9 dígitos.
 export const WHATSAPP_NUMERO = "5551900000000";
 
 export const MENSAGENS = {
