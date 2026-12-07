@@ -15,9 +15,17 @@ import { MENSAGENS, linkWhatsApp } from "../data/whatsapp.js";
     text-align: center;
     font-size: 13px;
     padding: 8px 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .faixa-topo::-webkit-scrollbar {
+    display: none;
   }
 
   .faixa-topo a {
     display: inline-block;
+    white-space: nowrap;
   }
 </style>

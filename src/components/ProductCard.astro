@@ -146,6 +146,27 @@ const hrefProduto = `/${categoriaPorSlug[produto.categoria] ?? produto.categoria
     background: var(--cor-fundo);
     font-size: 14px;
   }
+
+  @media (max-width: 719px) {
+    .card-produto__link-foto .placeholder-imagem {
+      aspect-ratio: 1 / 1 !important;
+    }
+
+    .card-produto__corpo {
+      padding: 10px;
+    }
+
+    .card-produto__nome {
+      font-size: 17px;
+    }
+
+    .card-produto__pedir {
+      padding: 10px 8px;
+      font-size: 13px;
+      white-space: normal;
+      text-align: center;
+    }
+  }
 </style>
 
 <script>

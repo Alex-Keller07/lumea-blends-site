@@ -20,7 +20,7 @@ const maisAmados = produtos.filter((p) => p.maisAmado);
 <Layout titulo="Início" descricao="Chás artesanais para chimarrão e infusão, e temperos naturais Luméa Temperos, feitos à mão em pequenos lotes.">
   <HeroCarousel />
 
-  <ProductCarousel id="carrossel-destaques" titulo="Produtos em destaque" produtos={destaques} />
+  <ProductCarousel id="carrossel-destaques" titulo="Produtos em destaque" produtos={destaques} verTodosHref="/chas/" />
 
   <section class="secao anima-entrada apresentacao">
     <div class="container apresentacao__conteudo">
@@ -38,7 +38,7 @@ const maisAmados = produtos.filter((p) => p.maisAmado);
 
   <ProcessSteps />
 
-  <ProductCarousel id="carrossel-mais-amados" titulo="Os mais amados" produtos={maisAmados} />
+  <ProductCarousel id="carrossel-mais-amados" titulo="Os mais amados" produtos={maisAmados} verTodosHref="/chas/" />
 
   <BrandStory />
 

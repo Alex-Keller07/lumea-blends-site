@@ -103,6 +103,13 @@ const caminhoAtual = new URL(Astro.request.url).pathname;
     border-radius: 2px;
   }
 
+  @media (max-width: 640px) {
+    .cabecalho__linha {
+      padding-top: 10px;
+      padding-bottom: 10px;
+    }
+  }
+
   @media (max-width: 860px) {
     .cabecalho__nav {
       position: fixed;

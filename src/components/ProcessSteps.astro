@@ -28,6 +28,12 @@ const etapas = [
         </div>
       ))}
     </div>
+
+    <div class="processo__bolinhas" id="processo-bolinhas" aria-hidden="true">
+      {etapas.map((_, i) => (
+        <span class="processo__bolinha" data-indice={i}></span>
+      ))}
+    </div>
   </div>
 </section>
 
@@ -71,11 +77,51 @@ const etapas = [
     font-size: 17px;
     margin: 12px 0 6px;
   }
+
+  .processo__bolinhas {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .processo__item {
+      flex-basis: 82%;
+    }
+
+    .processo__bolinhas {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .processo__bolinha {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cor-fundo-secundaria);
+    }
+
+    .processo__bolinha.ativa {
+      background: var(--cor-botao);
+    }
+  }
 </style>
 
 <script>
   const trilha = document.getElementById("processo-trilha");
+  const bolinhas = document.querySelectorAll<HTMLElement>("#processo-bolinhas .processo__bolinha");
   const reduzMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function atualizarBolinhasProcesso() {
+    if (!trilha || !bolinhas.length) return;
+    const item = trilha.querySelector<HTMLElement>(".processo__item");
+    const largura = item ? item.offsetWidth + 16 : trilha.clientWidth;
+    const indice = Math.round(trilha.scrollLeft / largura);
+    bolinhas.forEach((b, i) => b.classList.toggle("ativa", i === indice));
+  }
+
+  trilha?.addEventListener("scroll", atualizarBolinhasProcesso, { passive: true });
+  atualizarBolinhasProcesso();
 
   if (trilha && !reduzMovimento) {
     setInterval(() => {

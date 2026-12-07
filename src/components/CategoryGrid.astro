@@ -34,8 +34,15 @@ const tamanhosUnicos = Array.from(new Set(produtos.flatMap((p) => p.tamanhos.map
     </div>
 
     <div class="categoria__corpo">
-      <aside class="categoria__filtros" aria-label="Filtros">
-        <h2 class="categoria__filtros-titulo">Filtrar por</h2>
+      <div class="categoria__filtros-fundo" id="fundo-filtros"></div>
+
+      <aside class="categoria__filtros" id="painel-filtros" aria-label="Filtros">
+        <div class="categoria__filtros-cabecalho">
+          <h2 class="categoria__filtros-titulo">Filtrar por</h2>
+          <button class="categoria__filtros-fechar" id="fechar-filtros" type="button" aria-label="Fechar filtros">
+            ×
+          </button>
+        </div>
 
         <fieldset class="categoria__grupo-filtro">
           <legend>Tamanho</legend>
@@ -65,19 +72,36 @@ const tamanhosUnicos = Array.from(new Set(produtos.flatMap((p) => p.tamanhos.map
         <button class="botao--contorno botao botao--pequeno botao--bloco" id="limpar-filtros" type="button">
           Limpar filtros
         </button>
+
+        <button class="botao botao--bloco categoria__filtros-ver-resultados" id="ver-resultados" type="button">
+          Ver resultados
+        </button>
       </aside>
 
       <div class="categoria__lista">
-        <div class="categoria__ordenar">
-          <label for="ordenar-por">Ordenar por</label>
-          <select id="ordenar-por">
-            <option value="destaque">Destaque</option>
-            <option value="price-ascending">Preço: menor ao maior</option>
-            <option value="price-descending">Preço: maior ao menor</option>
-            <option value="alpha-ascending">A - Z</option>
-            <option value="alpha-descending">Z - A</option>
-            <option value="best-selling">Mais vendidos</option>
-          </select>
+        <div class="categoria__barra">
+          <button
+            class="botao botao--contorno botao--pequeno categoria__botao-filtrar"
+            id="abrir-filtros"
+            type="button"
+            aria-haspopup="true"
+            aria-controls="painel-filtros"
+            aria-expanded="false"
+          >
+            Filtrar
+          </button>
+
+          <div class="categoria__ordenar">
+            <label for="ordenar-por">Ordenar por</label>
+            <select id="ordenar-por">
+              <option value="destaque">Destaque</option>
+              <option value="price-ascending">Preço: menor ao maior</option>
+              <option value="price-descending">Preço: maior ao menor</option>
+              <option value="alpha-ascending">A - Z</option>
+              <option value="alpha-descending">Z - A</option>
+              <option value="best-selling">Mais vendidos</option>
+            </select>
+          </div>
         </div>
 
         <div class="categoria__grade grade-3" id="grade-produtos">
@@ -117,11 +141,42 @@ const tamanhosUnicos = Array.from(new Set(produtos.flatMap((p) => p.tamanhos.map
     }
   }
 
+  .categoria__filtros-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
   .categoria__filtros-titulo {
     font-size: 15px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    margin-bottom: 12px;
+    margin-bottom: 0;
+  }
+
+  .categoria__filtros-fechar {
+    display: none;
+  }
+
+  .categoria__filtros-ver-resultados {
+    display: none;
+  }
+
+  .categoria__filtros-fundo {
+    display: none;
+  }
+
+  .categoria__barra {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .categoria__botao-filtrar {
+    display: none;
   }
 
   .categoria__grupo-filtro {
@@ -169,7 +224,6 @@ const tamanhosUnicos = Array.from(new Set(produtos.flatMap((p) => p.tamanhos.map
     justify-content: flex-end;
     align-items: center;
     gap: 8px;
-    margin-bottom: 16px;
     font-size: 14px;
   }
 
@@ -193,6 +247,78 @@ const tamanhosUnicos = Array.from(new Set(produtos.flatMap((p) => p.tamanhos.map
 
   #mostrar-mais[hidden] {
     display: none;
+  }
+
+  .categoria__grade {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  @media (min-width: 720px) {
+    .categoria__grade {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 859px) {
+    .categoria__botao-filtrar {
+      display: inline-flex;
+    }
+
+    .categoria__filtros-fechar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: var(--cor-fundo-secundaria);
+      border-radius: 50%;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .categoria__filtros-ver-resultados {
+      display: block;
+      margin-top: 8px;
+    }
+
+    .categoria__filtros-fundo {
+      display: block;
+      position: fixed;
+      inset: 0;
+      background: rgba(59, 36, 20, 0.4);
+      z-index: 140;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .categoria__filtros-fundo.aberto {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .categoria__filtros {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      top: auto;
+      max-height: 80vh;
+      overflow-y: auto;
+      background: var(--cor-fundo);
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -8px 30px rgba(59, 36, 20, 0.2);
+      padding: 20px 16px 28px;
+      transform: translateY(100%);
+      transition: transform 0.25s ease;
+      z-index: 150;
+    }
+
+    .categoria__filtros.aberto {
+      transform: translateY(0);
+    }
   }
 </style>
 
@@ -303,4 +429,29 @@ const tamanhosUnicos = Array.from(new Set(produtos.flatMap((p) => p.tamanhos.map
   });
 
   aplicarPaginacao();
+
+  const abrirFiltrosBotao = document.getElementById("abrir-filtros");
+  const fecharFiltrosBotao = document.getElementById("fechar-filtros");
+  const verResultadosBotao = document.getElementById("ver-resultados");
+  const painelFiltros = document.getElementById("painel-filtros");
+  const fundoFiltros = document.getElementById("fundo-filtros");
+
+  function abrirPainelFiltros() {
+    painelFiltros?.classList.add("aberto");
+    fundoFiltros?.classList.add("aberto");
+    abrirFiltrosBotao?.setAttribute("aria-expanded", "true");
+    document.body.style.overflow = "hidden";
+  }
+
+  function fecharPainelFiltros() {
+    painelFiltros?.classList.remove("aberto");
+    fundoFiltros?.classList.remove("aberto");
+    abrirFiltrosBotao?.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+  }
+
+  abrirFiltrosBotao?.addEventListener("click", abrirPainelFiltros);
+  fecharFiltrosBotao?.addEventListener("click", fecharPainelFiltros);
+  fundoFiltros?.addEventListener("click", fecharPainelFiltros);
+  verResultadosBotao?.addEventListener("click", fecharPainelFiltros);
 </script>

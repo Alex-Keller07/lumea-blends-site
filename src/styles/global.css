@@ -43,6 +43,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -311,4 +312,27 @@ h3 .destaque-palavra {
 .pular-para-conteudo:focus {
   left: 12px;
   top: 12px;
+}
+
+/* Padrão geral para o celular — a maior parte do tráfego do site */
+@media (max-width: 640px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  .secao {
+    padding: 24px 0;
+  }
+
+  .cabecalho-secao {
+    margin-bottom: 16px;
+  }
+
+  .titulo-secao {
+    font-size: 26px;
+  }
+
+  .botao {
+    min-height: 48px;
+  }
 }

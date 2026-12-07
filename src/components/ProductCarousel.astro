@@ -15,9 +15,11 @@ interface Props {
   rotulo?: string;
   produtos: Produto[];
   id: string;
+  verTodosHref?: string;
 }
 
-const { titulo, rotulo, produtos, id } = Astro.props;
+const { titulo, rotulo, produtos, id, verTodosHref } = Astro.props;
+const produtosMobile = produtos.slice(0, 4);
 ---
 
 <section class="secao anima-entrada">
@@ -33,13 +35,25 @@ const { titulo, rotulo, produtos, id } = Astro.props;
       </div>
     </div>
 
-    <div class="carrossel-produtos__trilha" id={id}>
+    <div class="carrossel-produtos__trilha carrossel-produtos__trilha--desktop" id={id}>
       {produtos.map((produto) => (
         <div class="carrossel-produtos__item">
           <ProductCard produto={produto} />
         </div>
       ))}
     </div>
+
+    <div class="carrossel-produtos__grade-mobile">
+      {produtosMobile.map((produto) => (
+        <ProductCard produto={produto} />
+      ))}
+    </div>
+
+    {verTodosHref && (
+      <div class="carrossel-produtos__ver-todos">
+        <a href={verTodosHref} class="botao botao--contorno botao--bloco">Ver todos</a>
+      </div>
+    )}
   </div>
 </section>
 
@@ -76,6 +90,33 @@ const { titulo, rotulo, produtos, id } = Astro.props;
   @media (max-width: 480px) {
     .carrossel-produtos__item {
       flex-basis: 72%;
+    }
+  }
+
+  .carrossel-produtos__grade-mobile {
+    display: none;
+  }
+
+  .carrossel-produtos__ver-todos {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .carrossel-produtos__trilha--desktop,
+    .carrossel-produtos__controles {
+      display: none;
+    }
+
+    .carrossel-produtos__grade-mobile {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .carrossel-produtos__ver-todos {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
     }
   }
 </style>

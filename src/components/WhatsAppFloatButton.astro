@@ -17,8 +17,8 @@ import { MENSAGENS, linkWhatsApp } from "../data/whatsapp.js";
 <style>
   .whatsapp-flutuante {
     position: fixed;
-    right: 18px;
-    bottom: 18px;
+    right: 16px;
+    bottom: 24px;
     width: 56px;
     height: 56px;
     border-radius: 50%;
@@ -29,5 +29,24 @@ import { MENSAGENS, linkWhatsApp } from "../data/whatsapp.js";
     justify-content: center;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
     z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .whatsapp-flutuante.visivel {
+    opacity: 1;
+    pointer-events: auto;
   }
 </style>
+
+<script>
+  const botao = document.querySelector<HTMLAnchorElement>(".whatsapp-flutuante");
+
+  function atualizarVisibilidade() {
+    botao?.classList.toggle("visivel", window.scrollY > 120);
+  }
+
+  window.addEventListener("scroll", atualizarVisibilidade, { passive: true });
+  atualizarVisibilidade();
+</script>

@@ -13,11 +13,13 @@ const slides = [
   <div class="hero__trilha" id="hero-trilha">
     {slides.map((slide, i) => (
       <div class="hero__slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} de ${slides.length}`}>
-        <PlaceholderImage ratio="16 / 9" texto="Foto em breve" class="hero__foto" />
+        <div class="hero__foto">
+          <PlaceholderImage ratio="16 / 9" texto="Foto em breve" />
+        </div>
         <div class="hero__degrade" aria-hidden="true"></div>
         <div class="hero__texto">
           <h2 class="hero__titulo">{slide.titulo}</h2>
-          <a href={slide.href} class="botao">{slide.botao}</a>
+          <a href={slide.href} class="botao hero__cta">{slide.botao}</a>
         </div>
       </div>
     ))}
@@ -60,7 +62,8 @@ const slides = [
 
   .hero__slide {
     position: relative;
-    flex: 0 0 100%;
+    flex: 0 0 auto;
+    width: 100%;
     scroll-snap-align: start;
   }
 
@@ -175,6 +178,42 @@ const slides = [
     gap: 12px;
     flex-wrap: wrap;
     justify-content: center;
+    width: 100%;
+  }
+
+  @media (max-width: 640px) {
+    .hero__foto {
+      position: absolute;
+      inset: 0;
+      min-height: 0;
+    }
+
+    .hero__slide {
+      height: 60vh;
+      max-height: 60vh;
+    }
+
+    .hero__cta {
+      display: none;
+    }
+
+    .hero__texto {
+      padding-bottom: 44px;
+      max-width: 100%;
+    }
+
+    .hero__abaixo {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    .hero__botoes {
+      flex-direction: column;
+    }
+
+    .hero__botoes .botao {
+      width: 100%;
+    }
   }
 </style>
 
