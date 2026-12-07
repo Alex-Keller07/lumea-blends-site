@@ -18,14 +18,14 @@ import PlaceholderImage from "./PlaceholderImage.astro";
 <style>
   .historia {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
     align-items: center;
   }
 
   @media (min-width: 720px) {
     .historia {
-      grid-template-columns: 1fr 1.2fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
     }
   }
 

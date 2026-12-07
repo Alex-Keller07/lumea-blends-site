@@ -112,17 +112,23 @@ const caminhoAtual = new URL(Astro.request.url).pathname;
 
   @media (max-width: 860px) {
     .cabecalho__nav {
+      /* Abre logo abaixo do cabeçalho: a altura real (com a faixa do topo) vem do script. */
       position: fixed;
-      inset: 64px 0 0 0;
+      inset: var(--fim-cabecalho, 64px) 0 0 0;
       background: var(--cor-fundo);
-      transform: translateY(-110%);
-      transition: transform 0.25s ease;
       overflow-y: auto;
       padding: 24px 0;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-12px);
+      transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
     }
 
     .cabecalho__nav.aberto {
+      opacity: 1;
+      visibility: visible;
       transform: translateY(0);
+      transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s;
     }
 
     .cabecalho__nav ul {
@@ -148,7 +154,13 @@ const caminhoAtual = new URL(Astro.request.url).pathname;
   const menu = document.getElementById("menu-principal");
   const cabecalho = document.getElementById("cabecalho");
 
+  const marcarFimCabecalho = () => {
+    const fim = cabecalho?.getBoundingClientRect().bottom ?? 64;
+    menu?.style.setProperty("--fim-cabecalho", `${Math.max(0, Math.round(fim))}px`);
+  };
+
   botaoMenu?.addEventListener("click", () => {
+    marcarFimCabecalho();
     const aberto = menu?.classList.toggle("aberto");
     botaoMenu.setAttribute("aria-expanded", aberto ? "true" : "false");
     botaoMenu.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
@@ -162,6 +174,7 @@ const caminhoAtual = new URL(Astro.request.url).pathname;
   });
 
   const aoRolar = () => {
+    if (menu?.classList.contains("aberto")) marcarFimCabecalho();
     if (window.scrollY > 4) {
       cabecalho?.classList.add("com-sombra");
     } else {

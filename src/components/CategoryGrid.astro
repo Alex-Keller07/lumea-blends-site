@@ -131,13 +131,13 @@ const tamanhosUnicos = Array.from(new Set(produtos.flatMap((p) => p.tamanhos.map
 
   .categoria__corpo {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 28px;
   }
 
   @media (min-width: 860px) {
     .categoria__corpo {
-      grid-template-columns: 220px 1fr;
+      grid-template-columns: 220px minmax(0, 1fr);
     }
   }
 
@@ -169,6 +169,7 @@ const tamanhosUnicos = Array.from(new Set(produtos.flatMap((p) => p.tamanhos.map
 
   .categoria__barra {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
     gap: 12px;
@@ -213,7 +214,13 @@ const tamanhosUnicos = Array.from(new Set(produtos.flatMap((p) => p.tamanhos.map
     flex: 1;
   }
 
+  .categoria__preco-campos label {
+    min-width: 0;
+  }
+
   .categoria__preco-campos input {
+    width: 100%;
+    min-width: 0;
     padding: 6px 8px;
     border: 1px solid var(--cor-borda);
     border-radius: var(--raio-botao);
@@ -228,6 +235,8 @@ const tamanhosUnicos = Array.from(new Set(produtos.flatMap((p) => p.tamanhos.map
   }
 
   .categoria__ordenar select {
+    max-width: 100%;
+    min-width: 0;
     padding: 8px 10px;
     border: 1px solid var(--cor-borda);
     border-radius: var(--raio-botao);
@@ -250,13 +259,13 @@ const tamanhosUnicos = Array.from(new Set(produtos.flatMap((p) => p.tamanhos.map
   }
 
   .categoria__grade {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
 
   @media (min-width: 720px) {
     .categoria__grade {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
@@ -312,12 +321,15 @@ const tamanhosUnicos = Array.from(new Set(produtos.flatMap((p) => p.tamanhos.map
       box-shadow: 0 -8px 30px rgba(59, 36, 20, 0.2);
       padding: 20px 16px 28px;
       transform: translateY(100%);
-      transition: transform 0.25s ease;
+      visibility: hidden;
+      transition: transform 0.25s ease, visibility 0s linear 0.25s;
       z-index: 150;
     }
 
     .categoria__filtros.aberto {
       transform: translateY(0);
+      visibility: visible;
+      transition: transform 0.25s ease, visibility 0s;
     }
   }
 </style>

@@ -125,18 +125,23 @@ const relacionados = produtosTodos.filter(
 <style>
   .produto {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 32px;
   }
 
   @media (min-width: 860px) {
     .produto {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
   .produto__miniaturas {
     margin-top: 12px;
+  }
+
+  /* Na galeria a altura vem só da proporção (1 / 1); height: 100% fazia as miniaturas vazarem por cima do texto. */
+  .produto__galeria :global(.placeholder-imagem) {
+    height: auto;
   }
 
   .produto__nome {
