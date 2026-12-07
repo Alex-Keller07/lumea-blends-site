@@ -253,7 +253,7 @@ Kit de Natal Luméa (sacolas de presente com os produtos)
 
 ## 11. Pendências (material que ainda falta receber)
 
-- [ ] Logo em PNG com fundo transparente
+- [ ] Logo em PNG com fundo transparente — quando chegar, trocar o favicon (`public/favicon*.png`, `public/favicon.svg`) e a imagem de compartilhamento (`public/images/og-image.png`), que hoje são provisórios (um "L" em Pinyon Script dourado sobre fundo marrom escuro, e uma tela só de texto, respectivamente).
 - [ ] Foto horizontal real de todos os produtos (banner)
 - [ ] Fotos dos temperos e do Kit de Natal
 - [ ] Foto da criadora

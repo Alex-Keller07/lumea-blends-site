@@ -17,7 +17,11 @@ const destaques = produtos.filter((p) => p.destaque);
 const maisAmados = produtos.filter((p) => p.maisAmado);
 ---
 
-<Layout titulo="Início" descricao="Chás artesanais para chimarrão e infusão, e temperos naturais Luméa Temperos, feitos à mão em pequenos lotes.">
+<Layout
+  titulo="Início"
+  ogTitulo="Luméa Blends | Chás artesanais para chimarrão e infusão"
+  descricao="Frutas, flores, ervas e especiarias em combinações autorais, feitas à mão com carinho. Peça pelo WhatsApp."
+>
   <HeroCarousel />
 
   <ProductCarousel id="carrossel-destaques" titulo="Produtos em destaque" produtos={destaques} verTodosHref="/chas/" />

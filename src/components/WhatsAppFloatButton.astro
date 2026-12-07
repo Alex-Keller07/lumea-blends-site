@@ -19,8 +19,8 @@ import { MENSAGENS, linkWhatsApp } from "../data/whatsapp.js";
     position: fixed;
     right: 16px;
     bottom: 24px;
-    width: 56px;
-    height: 56px;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
     background: var(--cor-botao);
     color: var(--cor-botao-texto);
@@ -30,23 +30,72 @@ import { MENSAGENS, linkWhatsApp } from "../data/whatsapp.js";
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
     z-index: 90;
     opacity: 0;
+    transform: translateY(16px);
     pointer-events: none;
-    transition: opacity 0.2s ease;
+    transition: opacity 0.3s ease, transform 0.3s ease;
   }
 
   .whatsapp-flutuante.visivel {
     opacity: 1;
+    transform: translateY(0);
     pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .whatsapp-flutuante {
+      transition: opacity 0.01s linear;
+      transform: none;
+    }
   }
 </style>
 
 <script>
   const botao = document.querySelector<HTMLAnchorElement>(".whatsapp-flutuante");
+  const rodape = document.querySelector(".rodape");
+
+  let ultimoScrollY = window.scrollY;
+  let rodapeVisivel = false;
+  let paradoTimeout: ReturnType<typeof setTimeout> | undefined;
+
+  function mostrar() {
+    if (!rodapeVisivel) botao?.classList.add("visivel");
+  }
+
+  function esconder() {
+    botao?.classList.remove("visivel");
+  }
 
   function atualizarVisibilidade() {
-    botao?.classList.toggle("visivel", window.scrollY > 120);
+    const atual = window.scrollY;
+
+    if (atual <= 120) {
+      esconder();
+    } else if (atual > ultimoScrollY + 4) {
+      esconder();
+    } else if (atual < ultimoScrollY - 4) {
+      mostrar();
+    }
+
+    ultimoScrollY = atual;
+
+    clearTimeout(paradoTimeout);
+    paradoTimeout = setTimeout(() => {
+      if (window.scrollY > 120) mostrar();
+    }, 200);
   }
 
   window.addEventListener("scroll", atualizarVisibilidade, { passive: true });
-  atualizarVisibilidade();
+
+  if (rodape && "IntersectionObserver" in window) {
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        for (const entrada of entradas) {
+          rodapeVisivel = entrada.isIntersecting;
+          if (rodapeVisivel) esconder();
+        }
+      },
+      { rootMargin: "0px" }
+    );
+    observador.observe(rodape);
+  }
 </script>

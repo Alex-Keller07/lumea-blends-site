@@ -9,14 +9,18 @@ import WhatsAppFloatButton from "../components/WhatsAppFloatButton.astro";
 interface Props {
   titulo: string;
   descricao?: string;
+  ogTitulo?: string;
 }
 
 const {
   titulo,
-  descricao = "Chás artesanais para chimarrão e infusão, e temperos naturais feitos à mão pela Luméa Blends.",
+  descricao = "Frutas, flores, ervas e especiarias em combinações autorais, feitas à mão com carinho. Peça pelo WhatsApp.",
+  ogTitulo,
 } = Astro.props;
 
 const tituloCompleto = `${titulo} | Luméa Blends`;
+const tituloOg = ogTitulo ?? tituloCompleto;
+const imagemOg = new URL("/images/og-image.png", Astro.site).toString();
 ---
 
 <!doctype html>
@@ -27,12 +31,28 @@ const tituloCompleto = `${titulo} | Luméa Blends`;
     <title>{tituloCompleto}</title>
     <meta name="description" content={descricao} />
 
-    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:title" content={tituloOg} />
     <meta property="og:description" content={descricao} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
+    <meta property="og:url" content={Astro.url.toString()} />
+    <meta property="og:image" content={imagemOg} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Luméa Blends — Chás artesanais para chimarrão e infusão" />
 
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={tituloOg} />
+    <meta name="twitter:description" content={descricao} />
+    <meta name="twitter:image" content={imagemOg} />
+
+    {/* Favicon provisório — trocar pela logo oficial da Luméa quando ela chegar (ver CLAUDE.md, seção 11). */}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+
     <link
       rel="preload"
       href="/fonts/cormorant-garamond-400.woff2"
