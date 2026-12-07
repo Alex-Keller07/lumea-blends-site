@@ -19,7 +19,8 @@
     "video": null,
     "destaque": true,
     "maisAmado": false,
-    "novo": true
+    "novo": true,
+    "sugestoes": ["harmonia", "manha-serena", "tempero-de-eda", "pega-marido", "chimichurri-sem-pimenta"]
   },
   {
     "slug": "harmonia",
@@ -41,7 +42,8 @@
     "video": null,
     "destaque": true,
     "maisAmado": true,
-    "novo": false
+    "novo": false,
+    "sugestoes": ["manha-serena", "doce-descoberta", "tempero-de-eda", "pega-marido", "chimichurri-sem-pimenta"]
   },
   {
     "slug": "manha-serena",
@@ -63,7 +65,8 @@
     "video": null,
     "destaque": false,
     "maisAmado": true,
-    "novo": false
+    "novo": false,
+    "sugestoes": ["harmonia", "doce-descoberta", "tempero-de-eda", "pega-marido", "chimichurri-sem-pimenta"]
   },
   {
     "slug": "pega-marido",
@@ -78,7 +81,8 @@
     "video": null,
     "destaque": true,
     "maisAmado": false,
-    "novo": false
+    "novo": false,
+    "sugestoes": ["tempero-de-eda", "chimichurri-sem-pimenta", "paprica-defumada-premium", "harmonia", "manha-serena", "doce-descoberta"]
   },
   {
     "slug": "paprica-defumada-premium",
@@ -93,7 +97,8 @@
     "video": null,
     "destaque": false,
     "maisAmado": false,
-    "novo": false
+    "novo": false,
+    "sugestoes": ["tempero-de-eda", "pega-marido", "chimichurri-sem-pimenta", "harmonia", "manha-serena", "doce-descoberta"]
   },
   {
     "slug": "cebola-salsa-e-alho",
@@ -108,7 +113,8 @@
     "video": null,
     "destaque": false,
     "maisAmado": false,
-    "novo": false
+    "novo": false,
+    "sugestoes": ["tempero-de-eda", "pega-marido", "chimichurri-sem-pimenta", "harmonia", "manha-serena", "doce-descoberta"]
   },
   {
     "slug": "chimichurri-sem-pimenta",
@@ -123,7 +129,8 @@
     "video": null,
     "destaque": true,
     "maisAmado": false,
-    "novo": false
+    "novo": false,
+    "sugestoes": ["tempero-de-eda", "pega-marido", "paprica-defumada-premium", "harmonia", "manha-serena", "doce-descoberta"]
   },
   {
     "slug": "tempero-de-eda",
@@ -138,7 +145,8 @@
     "video": null,
     "destaque": false,
     "maisAmado": true,
-    "novo": false
+    "novo": false,
+    "sugestoes": ["pega-marido", "chimichurri-sem-pimenta", "paprica-defumada-premium", "harmonia", "manha-serena", "doce-descoberta"]
   },
   {
     "slug": "tempero-ana-maria",
@@ -153,7 +161,8 @@
     "video": null,
     "destaque": false,
     "maisAmado": false,
-    "novo": false
+    "novo": false,
+    "sugestoes": ["tempero-de-eda", "pega-marido", "chimichurri-sem-pimenta", "harmonia", "manha-serena", "doce-descoberta"]
   },
   {
     "slug": "tempero-para-churrasco-com-pimenta",
@@ -168,7 +177,8 @@
     "video": null,
     "destaque": false,
     "maisAmado": false,
-    "novo": false
+    "novo": false,
+    "sugestoes": ["tempero-de-eda", "pega-marido", "chimichurri-sem-pimenta", "harmonia", "manha-serena", "doce-descoberta"]
   },
   {
     "slug": "sal-de-parrilla-defumado",
@@ -183,7 +193,8 @@
     "video": null,
     "destaque": false,
     "maisAmado": false,
-    "novo": false
+    "novo": false,
+    "sugestoes": ["tempero-de-eda", "pega-marido", "chimichurri-sem-pimenta", "harmonia", "manha-serena", "doce-descoberta"]
   },
   {
     "slug": "kit-de-natal-lumea",
@@ -198,6 +209,7 @@
     "video": null,
     "destaque": true,
     "maisAmado": false,
-    "novo": false
+    "novo": false,
+    "sugestoes": ["harmonia", "manha-serena", "tempero-de-eda"]
   }
 ]

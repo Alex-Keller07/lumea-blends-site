@@ -30,17 +30,27 @@ const caminhoAtual = new URL(Astro.request.url).pathname;
       </ul>
     </nav>
 
-    <button
-      class="cabecalho__hamburguer"
-      id="botao-menu"
-      aria-expanded="false"
-      aria-controls="menu-principal"
-      aria-label="Abrir menu"
-    >
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
+    <div class="cabecalho__acoes">
+      <button type="button" class="cabecalho__carrinho" data-abrir-carrinho aria-label="Abrir carrinho, vazio">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z" />
+          <path d="M9 10V6.5a3 3 0 0 1 6 0V10" />
+        </svg>
+        <span class="cabecalho__carrinho-bolinha" data-bolinha-carrinho hidden>0</span>
+      </button>
+
+      <button
+        class="cabecalho__hamburguer"
+        id="botao-menu"
+        aria-expanded="false"
+        aria-controls="menu-principal"
+        aria-label="Abrir menu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -84,16 +94,69 @@ const caminhoAtual = new URL(Astro.request.url).pathname;
     border-bottom: 2px solid var(--cor-botao);
   }
 
+  .cabecalho__acoes {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-right: -10px;
+  }
+
+  .cabecalho__carrinho {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--cor-texto);
+    cursor: pointer;
+  }
+
+  .cabecalho__carrinho-bolinha {
+    position: absolute;
+    top: 4px;
+    right: 2px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--dourado);
+    color: var(--marrom-escuro);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+    box-shadow: 0 0 0 2px var(--cor-fundo);
+  }
+
+  .cabecalho__carrinho-bolinha[hidden] {
+    display: none;
+  }
+
+  .cabecalho__carrinho-bolinha.pula {
+    animation: pulinho-carrinho 0.5s ease;
+  }
+
+  @keyframes pulinho-carrinho {
+    0% { transform: scale(1) translateY(0); }
+    35% { transform: scale(1.35) translateY(-4px); }
+    65% { transform: scale(0.9) translateY(0); }
+    100% { transform: scale(1) translateY(0); }
+  }
+
   .cabecalho__hamburguer {
     display: none;
     flex-direction: column;
     justify-content: center;
     gap: 5px;
-    width: 32px;
-    height: 32px;
+    width: 48px;
+    height: 48px;
     background: none;
     border: none;
-    padding: 0;
+    padding: 0 8px;
   }
 
   .cabecalho__hamburguer span {
@@ -105,8 +168,8 @@ const caminhoAtual = new URL(Astro.request.url).pathname;
 
   @media (max-width: 640px) {
     .cabecalho__linha {
-      padding-top: 10px;
-      padding-bottom: 10px;
+      padding-top: 6px;
+      padding-bottom: 6px;
     }
   }
 

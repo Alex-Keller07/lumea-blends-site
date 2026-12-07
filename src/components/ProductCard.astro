@@ -67,9 +67,9 @@ const hrefProduto = `/${categoriaPorSlug[produto.categoria] ?? produto.categoria
         <input type="hidden" class="card-produto__tamanho" value={produto.tamanhos[0]?.nome ?? ""} />
       )}
 
-      <a href="#" class="botao botao--bloco card-produto__pedir" data-nome={produto.nome}>
-        Pedir no WhatsApp
-      </a>
+      <button type="button" class="botao botao--bloco card-produto__adicionar" data-adicionar-carrinho data-slug={produto.slug}>
+        Adicionar ao carrinho
+      </button>
     </div>
   </div>
 </article>
@@ -144,7 +144,9 @@ const hrefProduto = `/${categoriaPorSlug[produto.categoria] ?? produto.categoria
     border-radius: var(--raio-botao);
     border: 1px solid var(--cor-borda);
     background: var(--cor-fundo);
-    font-size: 14px;
+    font-size: 15px;
+    min-height: 48px;
+    margin-bottom: 8px;
   }
 
   @media (max-width: 719px) {
@@ -161,31 +163,13 @@ const hrefProduto = `/${categoriaPorSlug[produto.categoria] ?? produto.categoria
       line-height: 1.2;
     }
 
-    .card-produto__pedir {
+    .card-produto__adicionar {
       padding: 10px 8px;
-      font-size: 13px;
+      font-size: 15px;
+      line-height: 1.2;
       white-space: normal;
       text-align: center;
     }
   }
 </style>
 
-<script>
-  import { mensagemProduto, linkWhatsApp } from "../data/whatsapp.js";
-
-  function montarLink(botao: HTMLAnchorElement) {
-    const card = botao.closest(".card-produto");
-    const select = card?.querySelector<HTMLSelectElement | HTMLInputElement>(".card-produto__tamanho");
-    const nome = botao.dataset.nome ?? "";
-    const tamanho = select?.value ?? "";
-    botao.setAttribute("href", linkWhatsApp(mensagemProduto(nome, tamanho)));
-    botao.setAttribute("target", "_blank");
-    botao.setAttribute("rel", "noopener noreferrer");
-  }
-
-  document.querySelectorAll<HTMLAnchorElement>(".card-produto__pedir").forEach((botao) => {
-    montarLink(botao);
-    const card = botao.closest(".card-produto");
-    card?.querySelector(".card-produto__tamanho")?.addEventListener("change", () => montarLink(botao));
-  });
-</script>

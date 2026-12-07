@@ -14,8 +14,9 @@
 
 ## 2. Objetivo do site
 
-- **Vitrine de credibilidade que leva para o WhatsApp.** NÃO é e-commerce.
-- **Sem** carrinho, login, cadastro, checkout ou pagamento online. Todo botão de compra abre o WhatsApp com uma mensagem já escrita.
+- **Vitrine de credibilidade que leva para o WhatsApp.** NÃO é e-commerce completo.
+- **Sem** pagamento online, **sem** login/cadastro e **sem** checkout.
+- **Tem carrinho**, e a finalização é feita pelo WhatsApp: a pessoa monta o carrinho e toca em "Comprar pelo WhatsApp", que abre o WhatsApp da Luméa com o pedido já escrito (ver seção 9).
 - O site vai receber tráfego pago (Meta Ads: Instagram e Facebook), então a maioria das visitas vem do **celular**. Prioridade máxima: **leve, rápido e perfeito no celular**. Uma versão anterior feita no Lovable ficou pesada e as imagens demoravam para carregar no celular; isso não pode se repetir.
 - O site precisa transmitir **credibilidade, autoridade e confiança**, mostrando o processo artesanal com carinho e responsabilidade.
 
@@ -29,8 +30,8 @@ A dona da Luméa admira a Serena Encantos e quer um site com **a mesma estrutura
 ### Regras para a referência
 - Recrie **somente a estrutura**: ordem das seções, navegação, organização dos blocos, grade de produtos, layout dos cards, filtros, ordenação, perguntas frequentes, selos de confiança e rodapé.
 - **NÃO copie** textos, imagens, logo, nome, marca nem código da Serena. Use textos e espaços reservados neutros até a Fase 2.
-- A Serena usa Nuvemshop com carrinho. Na Luméa, onde a Serena tem "Adicionar ao carrinho / Comprar", entra o botão **"Pedir no WhatsApp"**.
-- Ignore estas partes da Serena, que não existem na Luméa: login/cadastro, carrinho, newsletter, atacado, "Seja um revendedor", "Seu chá com sua marca" e "Acessórios".
+- A Serena usa Nuvemshop com carrinho. Na Luméa, onde a Serena tem "Adicionar ao carrinho / Comprar", entra o botão **"Adicionar ao carrinho"**, e o carrinho finaliza no WhatsApp (não há pagamento no site).
+- Ignore estas partes da Serena, que não existem na Luméa: login/cadastro, pagamento online, newsletter, atacado, "Seja um revendedor", "Seu chá com sua marca" e "Acessórios".
 
 ### Estrutura da página inicial da Serena (para mapear)
 1. Faixa de promoção no topo
@@ -99,7 +100,8 @@ Trabalhe uma fase de cada vez. Antes de qualquer mudança grande, explique em po
 **Menu (fixo no topo):** Início | Chás | Temperos | Kits e Presentes | Bastidores & Dicas | Nossa História | Contato
 
 - Menu fixo (sticky), fundo creme com leve desfoque e sombra suave ao rolar. Logo à esquerda. No celular, menu hambúrguer.
-- **Botão flutuante de WhatsApp** fixo no canto inferior direito em todas as páginas.
+- **Ícone do carrinho** (sacola) no canto superior direito do menu, ao lado do ☰, com bolinha dourada mostrando a quantidade de itens (só aparece quando há item).
+- **Botão flutuante de WhatsApp** fixo no canto inferior direito em todas as páginas (fica escondido enquanto o carrinho ou a janela de sugestões estão abertos).
 
 ### Página inicial (nesta ordem)
 1. **Faixa no topo** (fundo #3B2414, texto creme): "🎄 Kit de Natal Luméa: garanta o seu pelo WhatsApp"
@@ -125,10 +127,18 @@ Trabalhe uma fase de cada vez. Antes de qualquer mudança grande, explique em po
 Mesma estrutura da categoria da Serena: trilha de navegação, título, contagem, ordenação, filtros (tamanho e preço), grade de cards e "Mostrar mais".
 
 ### Card de produto
-Foto, nome em Pinyon Script dourado, ingredientes em uma linha, "a partir de R$ X", seletor de tamanho e botão **"Pedir no WhatsApp"**. O botão leva o produto e o tamanho escolhidos na mensagem.
+Foto, nome em Pinyon Script dourado, ingredientes em uma linha, "a partir de R$ X", seletor de tamanho e botão **"Adicionar ao carrinho"**, que adiciona o produto no tamanho escolhido.
 
 ### Página de produto
-Galeria de fotos, nome, ingredientes, sensação/sabor, como usar no chimarrão e na infusão, seletor de tamanho com preço, botão "Pedir no WhatsApp", vídeo de uso (quando houver) e "Você também vai gostar".
+Galeria de fotos, nome, ingredientes, sensação/sabor, como usar no chimarrão e na infusão, seletor de tamanho com preço, botão "Adicionar ao carrinho", vídeo de uso (quando houver) e "Você também vai gostar".
+
+### Carrinho (finaliza no WhatsApp)
+- Código: `src/components/Carrinho.astro` (janelas e comportamento) e `src/data/carrinho.js` (preço em R$, mensagem do pedido, sugestões).
+- Se o mesmo produto no mesmo tamanho já estiver no carrinho, aumenta a quantidade em vez de duplicar.
+- **Janela "Adicionado ao carrinho"** (sobe de baixo): produto adicionado + "Combina com *você*" com 2 sugestões que não estão no carrinho (chá → outro chá + um tempero; tempero → outro tempero + um chá; kit → os mais amados). A ordem de preferência fica no campo `sugestoes` de cada produto em `produtos.json`. Fecha no X, tocando fora ou arrastando para baixo.
+- **Painel "Seu carrinho"** (entra pela direita, tela cheia no celular): itens com − / + / lixeira, campos opcionais (nome, bairro e cidade, entrega ou retirada, observação), total fixo embaixo e botão "Comprar pelo WhatsApp".
+- Depois de abrir o WhatsApp o carrinho **não** é esvaziado sozinho: aparece "Pedido enviado? Limpar carrinho".
+- O carrinho fica salvo no navegador (localStorage, chave `lumea-carrinho-v1`).
 
 ### Bastidores & Dicas
 Galeria de vídeos verticais (formato Reels) com dois filtros: "Como fazemos" (processo) e "Como usar" (tutoriais e receitas).
@@ -192,7 +202,7 @@ WhatsApp, Instagram, região de entrega e perguntas frequentes.
 ### Perguntas frequentes
 - Os chás são 100% naturais? [RESPOSTA]
 - Para quais regiões vocês entregam? [RESPOSTA]
-- Como faço meu pedido? "É só escolher o produto e o tamanho e clicar em 'Pedir no WhatsApp'. A gente te atende pessoalmente."
+- Como faço meu pedido? "É só escolher o produto e o tamanho, tocar em 'Adicionar ao carrinho' e, no carrinho, em 'Comprar pelo WhatsApp'. A mensagem com o seu pedido já vai pronta, e a gente te atende pessoalmente."
 - Quanto usar na cuia? [RESPOSTA]
 - Como devo armazenar? [RESPOSTA]
 - Qual a validade? [RESPOSTA]
@@ -227,7 +237,7 @@ Kit de Natal Luméa (sacolas de presente com os produtos)
 ## 9. WhatsApp
 
 - Formato: `https://wa.me/5551[NOVE DÍGITOS]?text=MENSAGEM`, com a mensagem codificada por `encodeURIComponent`.
-- Número: (51) [CONFIRMAR, celular com 9 dígitos]
+- Número: (51) 99606-8476 → `5551996068476` (em `src/data/whatsapp.js`)
 - Centralize o número e as mensagens em um único arquivo de configuração.
 
 | Botão | Mensagem |
@@ -238,8 +248,32 @@ Kit de Natal Luméa (sacolas de presente com os produtos)
 | Depoimentos | Oi! Vi os depoimentos no site e quero conhecer os blends da Luméa ✨ |
 | Kit de Natal / faixa do topo | Oi! Quero saber mais sobre o Kit de Natal e os presentes da Luméa 🎁 |
 | Rodapé | Oi! Vim pelo site da Luméa e queria saber sobre os produtos e a entrega na minha cidade 🌿 |
-| Botão de produto | Oi! Quero pedir o [PRODUTO] no tamanho [TAMANHO] que vi no site da Luméa 🌿 |
+| Carrinho ("Comprar pelo WhatsApp") | Mensagem do pedido, no formato abaixo |
 | Qualquer outro | Oi! Vim pelo site da Luméa e quero saber mais 🌿 |
+
+### Mensagem do pedido (carrinho)
+Montada por `montarMensagemPedido` em `src/data/carrinho.js`. Exemplo (preços só ilustrativos):
+
+```
+Olá, Luméa! 🌿 Quero fazer este pedido pelo site:
+
+🛍️ *Meu pedido*
+1. Doce Descoberta – Sachê 20g
+   2 x R$ 15,00 = R$ 30,00
+2. Pega Marido – Pote 100g
+   1 x R$ 18,00 = R$ 18,00
+
+💰 *Total: R$ 48,00*
+
+👤 Nome: Maria
+📍 Bairro/Cidade: Centro, Porto Alegre
+🚚 Entrega
+📝 Obs.: é para presente
+```
+
+- Preços no formato brasileiro (R$ 15,00).
+- As linhas de nome, bairro/cidade, entrega/retirada e observação só aparecem se a pessoa preencheu.
+- Item sem preço definido: "valor a confirmar". Total: "Total parcial: R$ X,XX + itens a confirmar" se alguns itens tiverem preço; "Total: a confirmar" se nenhum tiver.
 
 ---
 
@@ -262,7 +296,7 @@ Kit de Natal Luméa (sacolas de presente com os produtos)
 - [ ] Vídeos de bastidores e de como usar
 - [ ] Ingredientes do Harmonia e do Manhã Serena
 - [ ] Tamanhos e preços de todos os produtos
-- [ ] Número do WhatsApp confirmado
+- [x] Número do WhatsApp confirmado: (51) 99606-8476
 - [ ] Região de entrega e formas de pagamento
 - [ ] Respostas das perguntas frequentes
 - [ ] Depoimentos reais de clientes

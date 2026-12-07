@@ -1,0 +1,1148 @@
+---
+/*
+  Carrinho da Luméa: não há pagamento online. O pedido é finalizado no WhatsApp.
+  - Janela "Adicionado ao carrinho" (sobe de baixo) com 2 sugestões
+  - Painel "Seu carrinho" (entra pela direita; tela cheia no celular)
+  - Fica salvo no navegador (localStorage)
+  As regras (preço, mensagem, sugestões) estão em src/data/carrinho.js.
+*/
+import produtos from "../data/produtos.json";
+
+const pastaCategoria: Record<string, string> = {
+  chas: "chas",
+  temperos: "temperos",
+  kits: "kits-e-presentes",
+};
+
+// Só o necessário para o carrinho funcionar no navegador.
+const catalogo = produtos.map((p) => ({
+  slug: p.slug,
+  nome: p.nome,
+  categoria: p.categoria,
+  href: `/${pastaCategoria[p.categoria] ?? p.categoria}/${p.slug}/`,
+  tamanhos: p.tamanhos,
+  foto: typeof p.fotos?.[0] === "string" ? p.fotos[0] : null,
+  sugestoes: (p as { sugestoes?: string[] }).sugestoes ?? [],
+  maisAmado: !!p.maisAmado,
+  destaque: !!p.destaque,
+}));
+
+const catalogoJson = JSON.stringify(catalogo).replace(/</g, "\\u003c");
+
+const iconeFechar = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+---
+
+<script type="application/json" id="catalogo-lumea" set:html={catalogoJson} />
+
+<div class="janela-fundo" id="janela-fundo"></div>
+
+<!-- Janela "Adicionado ao carrinho" -->
+<section
+  class="adicionado"
+  id="janela-adicionado"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="adicionado-titulo"
+  aria-hidden="true"
+  inert
+>
+  <div class="adicionado__puxador" aria-hidden="true"></div>
+  <button type="button" class="janela-fechar adicionado__fechar" data-fechar aria-label="Fechar" set:html={iconeFechar} />
+
+  <p class="adicionado__titulo" id="adicionado-titulo">
+    <span class="adicionado__check" aria-hidden="true">✓</span> Adicionado ao carrinho
+  </p>
+  <div class="adicionado__produto" id="adicionado-produto"></div>
+
+  <div class="adicionado__sugestoes" id="adicionado-sugestoes-bloco">
+    <h2 class="adicionado__subtitulo">Combina com <span class="destaque-palavra">você</span></h2>
+    <ul class="adicionado__lista" id="adicionado-sugestoes"></ul>
+  </div>
+
+  <div class="adicionado__acoes">
+    <button type="button" class="botao botao--bloco" id="botao-ver-carrinho">Ver carrinho</button>
+    <button type="button" class="botao botao--contorno botao--bloco" data-fechar>Continuar comprando</button>
+  </div>
+</section>
+
+<!-- Painel do carrinho -->
+<aside
+  class="carrinho"
+  id="painel-carrinho"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="carrinho-titulo"
+  aria-hidden="true"
+  inert
+>
+  <div class="carrinho__topo">
+    <h2 class="carrinho__titulo" id="carrinho-titulo">Seu carrinho</h2>
+    <button type="button" class="janela-fechar" data-fechar aria-label="Fechar carrinho" set:html={iconeFechar} />
+  </div>
+
+  <div class="carrinho__corpo">
+    <div class="carrinho__vazio" id="carrinho-vazio">
+      <p>Seu carrinho está vazio 🌿</p>
+      <a href="/chas/" class="botao">Conhecer os blends</a>
+    </div>
+
+    <ul class="carrinho__itens" id="carrinho-itens" aria-label="Itens do carrinho"></ul>
+
+    <form class="carrinho__dados" id="carrinho-dados" autocomplete="on">
+      <p class="carrinho__dados-titulo">Seus dados <span>(opcional, mas ajuda a agilizar)</span></p>
+
+      <label class="carrinho__campo">
+        Seu nome
+        <input type="text" name="nome" autocomplete="name" />
+      </label>
+
+      <label class="carrinho__campo">
+        Bairro e cidade
+        <input type="text" name="bairro" autocomplete="address-level2" placeholder="Ex.: Centro, Porto Alegre" />
+      </label>
+
+      <fieldset class="carrinho__campo carrinho__entrega">
+        <legend>Entrega ou retirada</legend>
+        <div class="carrinho__opcoes">
+          <label class="carrinho__opcao"><input type="radio" name="entrega" value="Entrega" /> Entrega</label>
+          <label class="carrinho__opcao"><input type="radio" name="entrega" value="Retirada" /> Retirada</label>
+        </div>
+      </fieldset>
+
+      <label class="carrinho__campo">
+        Observação
+        <textarea name="obs" rows="2" placeholder="Ex.: é para presente"></textarea>
+      </label>
+    </form>
+  </div>
+
+  <div class="carrinho__rodape" id="carrinho-rodape">
+    <div class="carrinho__enviado" id="carrinho-enviado" hidden>
+      <p>Pedido enviado?</p>
+      <button type="button" class="botao botao--contorno" id="botao-limpar-carrinho">Limpar carrinho</button>
+    </div>
+    <p class="carrinho__total" id="carrinho-total" aria-live="polite"></p>
+    <a href="#" class="botao botao--bloco carrinho__comprar" id="botao-comprar" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" fill="currentColor">
+        <path d="M16 2C8.3 2 2 8.3 2 16c0 2.8.8 5.4 2.2 7.6L2 30l6.6-2.1c2.1 1.2 4.6 1.9 7.4 1.9 7.7 0 14-6.3 14-14S23.7 2 16 2zm0 25.4c-2.4 0-4.6-.6-6.5-1.8l-.5-.3-4 1.3 1.3-3.9-.3-.5C4.6 20.5 4 18.3 4 16 4 9.4 9.4 4 16 4s12 5.4 12 12-5.4 11.4-12 11.4zm6.6-8.5c-.4-.2-2.1-1-2.4-1.2-.3-.1-.6-.2-.8.2-.2.3-.9 1.2-1.1 1.4-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8.2-.2.4-.4.6-.7.2-.2.3-.4.1-.8-.2-.4-.9-2.1-1.2-2.8-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7 0 1.6 1.2 3.2 1.4 3.4.2.2 2.2 3.4 5.4 4.7 3.2 1.3 3.2.9 3.8.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z" />
+      </svg>
+      Comprar pelo WhatsApp
+    </a>
+    <p class="carrinho__aviso">Você vai finalizar o pedido direto com a Luméa no WhatsApp.</p>
+  </div>
+</aside>
+
+<style is:global>
+  /* Enquanto uma janela do carrinho está aberta: página parada e sem botão flutuante. */
+  html.janela-aberta {
+    overflow: hidden;
+  }
+
+  html.janela-aberta .whatsapp-flutuante {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  .janela-fundo {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(59, 36, 20, 0.45);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+  }
+
+  .janela-fundo.aberto {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease, visibility 0s;
+  }
+
+  .janela-fechar {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: var(--kraft);
+    color: var(--marrom-escuro);
+    cursor: pointer;
+  }
+
+  /* Miniatura de produto (foto real ou espaço reservado) */
+  .mini-foto {
+    flex: none;
+    width: 72px;
+    height: 72px;
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: var(--kraft);
+    background-image: var(--textura-kraft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--dourado);
+  }
+
+  .mini-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .mini-foto svg {
+    width: 40%;
+    height: auto;
+  }
+
+  .nome-produto {
+    font-family: var(--fonte-destaque);
+    color: var(--dourado);
+    font-size: 24px;
+    line-height: 1.15;
+    font-weight: 400;
+  }
+
+  /* ---------- Janela "Adicionado ao carrinho" ---------- */
+  .adicionado {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 310;
+    max-width: 520px;
+    margin: 0 auto;
+    max-height: 92dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: var(--creme);
+    background-image: var(--textura-kraft);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -10px 30px rgba(59, 36, 20, 0.2);
+    padding: 10px 16px calc(20px + env(safe-area-inset-bottom));
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform 0.3s ease, visibility 0s linear 0.3s;
+  }
+
+  .adicionado.aberta {
+    transform: translateY(0);
+    visibility: visible;
+    transition: transform 0.3s ease, visibility 0s;
+  }
+
+  .adicionado.arrastando {
+    transition: none;
+  }
+
+  .adicionado__puxador {
+    width: 44px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--kraft);
+    margin: 0 auto 6px;
+  }
+
+  .adicionado__fechar {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+  }
+
+  .adicionado__titulo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding-right: 56px;
+    font-family: var(--fonte-titulo);
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--marrom-escuro);
+    margin: 0 0 12px;
+  }
+
+  .adicionado__check {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--dourado);
+    color: var(--creme);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--fonte-texto);
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .adicionado__produto {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 12px;
+    border-radius: var(--raio-card);
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid var(--cor-borda);
+  }
+
+  .adicionado__produto-info,
+  .sugestao__info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 15px;
+    color: var(--cor-texto-suave);
+  }
+
+  .adicionado__preco,
+  .sugestao__preco {
+    font-weight: 700;
+    color: var(--marrom-madeira);
+  }
+
+  .adicionado__sugestoes {
+    margin-top: 20px;
+  }
+
+  .adicionado__subtitulo {
+    font-family: var(--fonte-titulo);
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0 0 10px;
+    color: var(--marrom-escuro);
+  }
+
+  .adicionado__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sugestao {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 4px 14px;
+    align-items: center;
+    padding: 10px;
+    border-radius: var(--raio-card);
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid var(--cor-borda);
+  }
+
+  .sugestao .mini-foto {
+    grid-row: span 2;
+  }
+
+  .sugestao__adicionar {
+    justify-self: start;
+    min-height: 48px;
+    padding: 10px 18px;
+    font-size: 15px;
+  }
+
+  .sugestao__adicionar:disabled {
+    background: var(--kraft);
+    box-shadow: none;
+    transform: none;
+    cursor: default;
+  }
+
+  .adicionado__acoes {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .adicionado__acoes .botao,
+  .carrinho .botao {
+    min-height: 48px;
+    font-size: 16px;
+    white-space: normal;
+  }
+
+  /* ---------- Painel do carrinho ---------- */
+  .carrinho {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 310;
+    width: 100%;
+    max-width: 440px;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--creme);
+    background-image: var(--textura-kraft);
+    box-shadow: -10px 0 30px rgba(59, 36, 20, 0.2);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.3s ease, visibility 0s linear 0.3s;
+  }
+
+  .carrinho.aberta {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.3s ease, visibility 0s;
+  }
+
+  .carrinho__topo {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    padding-top: calc(10px + env(safe-area-inset-top));
+    border-bottom: 1px solid var(--cor-borda);
+  }
+
+  .carrinho__titulo {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--marrom-escuro);
+  }
+
+  .carrinho__corpo {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px 16px 24px;
+  }
+
+  .carrinho__vazio {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    text-align: center;
+    padding: 64px 0 24px;
+    font-size: 18px;
+    color: var(--marrom-madeira);
+  }
+
+  .carrinho.vazio .carrinho__vazio {
+    display: flex;
+  }
+
+  .carrinho.vazio .carrinho__itens,
+  .carrinho.vazio .carrinho__dados,
+  .carrinho.vazio .carrinho__rodape {
+    display: none;
+  }
+
+  .carrinho__itens {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .item-carrinho {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) 48px;
+    gap: 6px 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--cor-borda);
+  }
+
+  .item-carrinho .mini-foto {
+    grid-row: span 2;
+  }
+
+  .item-carrinho__info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 15px;
+    color: var(--cor-texto-suave);
+  }
+
+  .item-carrinho__remover {
+    width: 48px;
+    height: 48px;
+    margin-top: -6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: none;
+    color: var(--marrom-madeira);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .item-carrinho__linha {
+    grid-column: 2 / 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .quantidade {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--dourado);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.6);
+  }
+
+  .quantidade button {
+    width: 48px;
+    height: 48px;
+    border: none;
+    background: none;
+    color: var(--marrom-escuro);
+    font-size: 22px;
+    line-height: 1;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .quantidade button:disabled {
+    color: var(--kraft);
+    cursor: default;
+  }
+
+  .quantidade output {
+    min-width: 28px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--marrom-escuro);
+  }
+
+  .item-carrinho__subtotal {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--marrom-escuro);
+    text-align: right;
+  }
+
+  .carrinho__dados {
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .carrinho__dados-titulo {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--marrom-escuro);
+  }
+
+  .carrinho__dados-titulo span {
+    font-family: var(--fonte-texto);
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--cor-texto-suave);
+  }
+
+  .carrinho__campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--marrom-madeira);
+    border: none;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+
+  .carrinho__campo legend {
+    padding: 0;
+    margin-bottom: 6px;
+  }
+
+  /* 16px nos campos evita o zoom automático do iPhone ao tocar. */
+  .carrinho__campo input,
+  .carrinho__campo textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--marrom-escuro);
+    background: #fffdf8;
+    border: 1px solid var(--cor-borda);
+    border-radius: 12px;
+  }
+
+  .carrinho__campo textarea {
+    resize: vertical;
+  }
+
+  .carrinho__campo input:focus,
+  .carrinho__campo textarea:focus {
+    outline: 2px solid var(--dourado);
+    outline-offset: 1px;
+  }
+
+  .carrinho__opcoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .carrinho__opcao {
+    position: relative;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--dourado);
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--marrom-madeira);
+    background: rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .carrinho__opcao input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .carrinho__opcao:has(input:checked) {
+    background: var(--dourado);
+    color: var(--marrom-escuro);
+  }
+
+  .carrinho__opcao:has(input:focus-visible) {
+    outline: 2px solid var(--marrom-madeira);
+    outline-offset: 2px;
+  }
+
+  .carrinho__rodape {
+    flex: none;
+    padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+    background: var(--creme);
+    border-top: 1px solid var(--cor-borda);
+    box-shadow: 0 -6px 18px rgba(59, 36, 20, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .carrinho__enviado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 6px 6px 14px;
+    border-radius: 999px;
+    background: var(--kraft);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--marrom-escuro);
+  }
+
+  .carrinho__enviado[hidden] {
+    display: none;
+  }
+
+  .carrinho__enviado p {
+    margin: 0;
+  }
+
+  .carrinho__enviado .botao {
+    background: var(--creme);
+    padding: 10px 18px;
+  }
+
+  .carrinho__total {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--marrom-escuro);
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .carrinho__total.parcial {
+    font-size: 21px;
+  }
+
+  .carrinho__comprar {
+    min-height: 56px !important;
+    font-size: 17px !important;
+    gap: 10px;
+  }
+
+  .carrinho__aviso {
+    margin: 0;
+    font-size: 13px;
+    text-align: center;
+    color: var(--cor-texto-suave);
+  }
+</style>
+
+<script>
+  import { formatarPreco, textoTotal, montarMensagemPedido, escolherSugestoes } from "../data/carrinho.js";
+  import { linkWhatsApp } from "../data/whatsapp.js";
+
+  interface Tamanho {
+    nome: string;
+    preco: number | null;
+  }
+  interface ProdutoCatalogo {
+    slug: string;
+    nome: string;
+    categoria: string;
+    href: string;
+    tamanhos: Tamanho[];
+    foto: string | null;
+    sugestoes: string[];
+    maisAmado: boolean;
+    destaque: boolean;
+  }
+  interface ItemSalvo {
+    slug: string;
+    tamanho: string;
+    quantidade: number;
+  }
+  interface Dados {
+    nome: string;
+    bairro: string;
+    entrega: string;
+    obs: string;
+  }
+  interface Estado {
+    itens: ItemSalvo[];
+    dados: Dados;
+    enviado: boolean;
+  }
+
+  const CHAVE = "lumea-carrinho-v1";
+  const catalogo: ProdutoCatalogo[] = JSON.parse(document.getElementById("catalogo-lumea")?.textContent || "[]");
+  const porSlug = new Map(catalogo.map((p) => [p.slug, p]));
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const fundo = $("janela-fundo");
+  const janelaAdicionado = $("janela-adicionado");
+  const painel = $("painel-carrinho");
+  const listaItens = $("carrinho-itens");
+  const totalEl = $("carrinho-total");
+  const botaoComprar = $<HTMLAnchorElement>("botao-comprar");
+  const avisoEnviado = $("carrinho-enviado");
+  const formulario = $<HTMLFormElement>("carrinho-dados");
+
+  // ---------- Estado salvo no navegador ----------
+  function estadoVazio(): Estado {
+    return { itens: [], dados: { nome: "", bairro: "", entrega: "", obs: "" }, enviado: false };
+  }
+
+  function produtoETamanho(slug: string, tamanho: string) {
+    const produto = porSlug.get(slug);
+    const t = produto?.tamanhos.find((x) => x.nome === tamanho);
+    return produto && t ? { produto, tamanho: t } : null;
+  }
+
+  function carregar(): Estado {
+    const base = estadoVazio();
+    try {
+      const salvo = JSON.parse(localStorage.getItem(CHAVE) || "null");
+      if (!salvo || typeof salvo !== "object") return base;
+      // Descarta itens que não existem mais no catálogo (produto ou tamanho removido).
+      base.itens = (Array.isArray(salvo.itens) ? salvo.itens : [])
+        .filter((i: ItemSalvo) => i && produtoETamanho(i.slug, i.tamanho))
+        .map((i: ItemSalvo) => ({
+          slug: i.slug,
+          tamanho: i.tamanho,
+          quantidade: Math.max(1, Math.min(99, Math.floor(Number(i.quantidade)) || 1)),
+        }));
+      for (const campo of ["nome", "bairro", "entrega", "obs"] as const) {
+        if (typeof salvo.dados?.[campo] === "string") base.dados[campo] = salvo.dados[campo];
+      }
+      base.enviado = !!salvo.enviado && base.itens.length > 0;
+    } catch {
+      // localStorage indisponível (modo privado, bloqueado): segue com o carrinho em memória.
+    }
+    return base;
+  }
+
+  let estado = carregar();
+
+  function salvar() {
+    try {
+      localStorage.setItem(CHAVE, JSON.stringify(estado));
+    } catch {
+      // Sem espaço ou bloqueado: o carrinho continua funcionando nesta visita.
+    }
+  }
+
+  function itensDetalhados() {
+    return estado.itens.flatMap((i) => {
+      const achado = produtoETamanho(i.slug, i.tamanho);
+      return achado ? [{ ...i, nome: achado.produto.nome, preco: achado.tamanho.preco, produto: achado.produto }] : [];
+    });
+  }
+
+  // ---------- Ajudantes de HTML ----------
+  const escapar = (t: string) =>
+    t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+  const ramo = `<svg viewBox="0 0 64 88" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M32 84 V16"/><path d="M32 60 C24 54 18 54 12 46 C18 44 26 46 32 52"/><path d="M32 52 C40 46 46 46 52 38 C46 36 38 38 32 44"/><path d="M32 38 C25 33 20 33 15 26 C20 24 27 26 32 31"/><path d="M32 31 C39 26 44 26 49 19 C44 17 37 19 32 24"/><path d="M32 16 C29 11 29 7 32 3 C35 7 35 11 32 16 Z"/></svg>`;
+
+  const miniFoto = (p: ProdutoCatalogo) =>
+    `<div class="mini-foto">${
+      p.foto ? `<img src="${escapar(p.foto)}" alt="" width="72" height="72" loading="lazy" decoding="async" />` : ramo
+    }</div>`;
+
+  const precoTexto = (preco: number | null) => (typeof preco === "number" ? formatarPreco(preco) : "Preço a definir");
+
+  const precoAPartirDe = (p: ProdutoCatalogo) => {
+    const precos = p.tamanhos.map((t) => t.preco).filter((x): x is number => typeof x === "number");
+    return precos.length ? `a partir de ${formatarPreco(Math.min(...precos))}` : "Preço a definir";
+  };
+
+  const lixeira = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>`;
+
+  // ---------- Ícone do carrinho no cabeçalho ----------
+  function atualizarIcone(pular = false) {
+    const total = estado.itens.reduce((s, i) => s + i.quantidade, 0);
+    document.querySelectorAll<HTMLElement>("[data-abrir-carrinho]").forEach((botao) => {
+      const bolinha = botao.querySelector<HTMLElement>("[data-bolinha-carrinho]");
+      botao.setAttribute(
+        "aria-label",
+        total ? `Abrir carrinho, ${total} ${total === 1 ? "item" : "itens"}` : "Abrir carrinho, vazio"
+      );
+      if (!bolinha) return;
+      bolinha.hidden = total === 0;
+      bolinha.textContent = total > 99 ? "99+" : String(total);
+      if (pular && total) {
+        bolinha.classList.remove("pula");
+        void bolinha.offsetWidth; // reinicia a animação
+        bolinha.classList.add("pula");
+      }
+    });
+  }
+
+  // ---------- Painel do carrinho ----------
+  function desenharCarrinho() {
+    const itens = itensDetalhados();
+    painel.classList.toggle("vazio", itens.length === 0);
+
+    listaItens.innerHTML = itens
+      .map(
+        (item, i) => `
+        <li class="item-carrinho">
+          ${miniFoto(item.produto)}
+          <div class="item-carrinho__info">
+            <a href="${item.produto.href}" class="nome-produto">${escapar(item.nome)}</a>
+            <span>${escapar(item.tamanho)}</span>
+            <span>${typeof item.preco === "number" ? `${formatarPreco(item.preco)} cada` : "Preço a definir"}</span>
+          </div>
+          <button type="button" class="item-carrinho__remover" data-acao="remover" data-indice="${i}"
+            aria-label="Remover ${escapar(item.nome)} (${escapar(item.tamanho)})">${lixeira}</button>
+          <div class="item-carrinho__linha">
+            <div class="quantidade" role="group" aria-label="Quantidade de ${escapar(item.nome)}">
+              <button type="button" data-acao="menos" data-indice="${i}" aria-label="Diminuir quantidade" ${
+                item.quantidade <= 1 ? "disabled" : ""
+              }>−</button>
+              <output aria-live="polite">${item.quantidade}</output>
+              <button type="button" data-acao="mais" data-indice="${i}" aria-label="Aumentar quantidade" ${
+                item.quantidade >= 99 ? "disabled" : ""
+              }>+</button>
+            </div>
+            <span class="item-carrinho__subtotal">${
+              typeof item.preco === "number" ? formatarPreco(item.preco * item.quantidade) : "valor a confirmar"
+            }</span>
+          </div>
+        </li>`
+      )
+      .join("");
+
+    const texto = textoTotal(itens);
+    totalEl.textContent = texto;
+    totalEl.classList.toggle("parcial", texto.startsWith("Total parcial"));
+    avisoEnviado.hidden = !estado.enviado || itens.length === 0;
+    atualizarLink();
+  }
+
+  function atualizarLink() {
+    botaoComprar.href = linkWhatsApp(montarMensagemPedido(itensDetalhados(), estado.dados));
+  }
+
+  function preencherFormulario() {
+    const campos = formulario.elements as HTMLFormControlsCollection & Record<string, HTMLInputElement>;
+    (campos.namedItem("nome") as HTMLInputElement).value = estado.dados.nome;
+    (campos.namedItem("bairro") as HTMLInputElement).value = estado.dados.bairro;
+    (campos.namedItem("obs") as HTMLTextAreaElement).value = estado.dados.obs;
+    formulario.querySelectorAll<HTMLInputElement>('input[name="entrega"]').forEach((r) => {
+      r.checked = r.value === estado.dados.entrega;
+    });
+  }
+
+  function mudou(pular = false) {
+    salvar();
+    desenharCarrinho();
+    atualizarIcone(pular);
+  }
+
+  function adicionar(slug: string, tamanho: string) {
+    if (!produtoETamanho(slug, tamanho)) return false;
+    const existente = estado.itens.find((i) => i.slug === slug && i.tamanho === tamanho);
+    if (existente) existente.quantidade = Math.min(99, existente.quantidade + 1);
+    else estado.itens.push({ slug, tamanho, quantidade: 1 });
+    estado.enviado = false;
+    mudou(true);
+    return true;
+  }
+
+  // ---------- Abrir e fechar janelas ----------
+  let janelaAberta: HTMLElement | null = null;
+  let focoAntes: HTMLElement | null = null;
+
+  function abrir(janela: HTMLElement) {
+    if (janelaAberta && janelaAberta !== janela) esconder(janelaAberta);
+    else if (!janelaAberta) focoAntes = document.activeElement as HTMLElement | null;
+
+    // Fecha o menu ☰ se estiver aberto.
+    document.getElementById("menu-principal")?.classList.remove("aberto");
+    document.getElementById("botao-menu")?.setAttribute("aria-expanded", "false");
+
+    janela.removeAttribute("inert");
+    janela.setAttribute("aria-hidden", "false");
+    janela.style.transform = "";
+    janela.classList.add("aberta");
+    fundo.classList.add("aberto");
+    document.documentElement.classList.add("janela-aberta");
+    janelaAberta = janela;
+    janela.querySelector<HTMLElement>("[data-fechar]")?.focus({ preventScroll: true });
+  }
+
+  function esconder(janela: HTMLElement) {
+    janela.classList.remove("aberta", "arrastando");
+    janela.style.transform = "";
+    janela.setAttribute("aria-hidden", "true");
+    janela.setAttribute("inert", "");
+  }
+
+  function fechar() {
+    if (!janelaAberta) return;
+    esconder(janelaAberta);
+    janelaAberta = null;
+    fundo.classList.remove("aberto");
+    document.documentElement.classList.remove("janela-aberta");
+    focoAntes?.focus?.({ preventScroll: true });
+    focoAntes = null;
+  }
+
+  function abrirCarrinho() {
+    desenharCarrinho();
+    abrir(painel);
+  }
+
+  function abrirAdicionado(slug: string, tamanho: string) {
+    const achado = produtoETamanho(slug, tamanho);
+    if (!achado) return;
+    const { produto, tamanho: t } = achado;
+
+    $("adicionado-produto").innerHTML = `
+      ${miniFoto(produto)}
+      <div class="adicionado__produto-info">
+        <span class="nome-produto">${escapar(produto.nome)}</span>
+        <span>${escapar(t.nome)}</span>
+        <span class="adicionado__preco">${precoTexto(t.preco)}</span>
+      </div>`;
+
+    const sugestoes = escolherSugestoes(
+      catalogo,
+      slug,
+      estado.itens.map((i) => i.slug)
+    ) as ProdutoCatalogo[];
+    $("adicionado-sugestoes-bloco").hidden = sugestoes.length === 0;
+    $("adicionado-sugestoes").innerHTML = sugestoes
+      .map(
+        (p) => `
+        <li class="sugestao">
+          ${miniFoto(p)}
+          <div class="sugestao__info">
+            <a href="${p.href}" class="nome-produto">${escapar(p.nome)}</a>
+            <span class="sugestao__preco">${precoAPartirDe(p)}</span>
+          </div>
+          <button type="button" class="botao sugestao__adicionar" data-sugestao="${p.slug}"
+            aria-label="Adicionar ${escapar(p.nome)} (${escapar(p.tamanhos[0]?.nome ?? "")}) ao carrinho">+ Adicionar</button>
+        </li>`
+      )
+      .join("");
+
+    abrir(janelaAdicionado);
+  }
+
+  // ---------- Eventos ----------
+  document.addEventListener("click", (evento) => {
+    const alvo = evento.target as HTMLElement;
+
+    const botaoAdicionar = alvo.closest<HTMLElement>("[data-adicionar-carrinho]");
+    if (botaoAdicionar) {
+      const slug = botaoAdicionar.dataset.slug ?? "";
+      const card = botaoAdicionar.closest(".card-produto");
+      const campo = card?.querySelector<HTMLSelectElement | HTMLInputElement>(".card-produto__tamanho");
+      const tamanho = campo?.value || porSlug.get(slug)?.tamanhos[0]?.nome || "";
+      if (adicionar(slug, tamanho)) abrirAdicionado(slug, tamanho);
+      return;
+    }
+
+    if (alvo.closest("[data-abrir-carrinho]")) {
+      abrirCarrinho();
+      return;
+    }
+
+    if (alvo.closest("[data-fechar]") || alvo === fundo) {
+      fechar();
+      return;
+    }
+  });
+
+  document.addEventListener("keydown", (evento) => {
+    if (evento.key === "Escape" && janelaAberta) fechar();
+  });
+
+  $("botao-ver-carrinho").addEventListener("click", abrirCarrinho);
+
+  $("adicionado-sugestoes").addEventListener("click", (evento) => {
+    const botao = (evento.target as HTMLElement).closest<HTMLButtonElement>("[data-sugestao]");
+    if (!botao || botao.disabled) return;
+    const produto = porSlug.get(botao.dataset.sugestao ?? "");
+    if (produto && adicionar(produto.slug, produto.tamanhos[0]?.nome ?? "")) {
+      botao.disabled = true;
+      botao.textContent = "✓ Adicionado";
+    }
+  });
+
+  listaItens.addEventListener("click", (evento) => {
+    const botao = (evento.target as HTMLElement).closest<HTMLButtonElement>("[data-acao]");
+    if (!botao) return;
+    const item = estado.itens[Number(botao.dataset.indice)];
+    if (!item) return;
+    const acao = botao.dataset.acao;
+    if (acao === "mais") item.quantidade = Math.min(99, item.quantidade + 1);
+    if (acao === "menos") item.quantidade = Math.max(1, item.quantidade - 1);
+    if (acao === "remover") estado.itens.splice(estado.itens.indexOf(item), 1);
+    estado.enviado = false;
+    mudou(acao === "mais");
+    // Mantém o foco no mesmo controle depois de redesenhar a lista.
+    const seletor = `[data-acao="${acao}"][data-indice="${botao.dataset.indice}"]`;
+    const novo = listaItens.querySelector<HTMLButtonElement>(seletor);
+    if (novo && !novo.disabled) novo.focus({ preventScroll: true });
+    else if (estado.itens.length === 0) painel.querySelector<HTMLElement>("[data-fechar]")?.focus({ preventScroll: true });
+  });
+
+  // Campos do formulário: salvam a cada digitação.
+  formulario.addEventListener("input", (evento) => {
+    const campo = evento.target as HTMLInputElement;
+    if (campo.name in estado.dados) {
+      estado.dados[campo.name as keyof Dados] = campo.value;
+      salvar();
+      atualizarLink();
+    }
+  });
+  formulario.addEventListener("submit", (evento) => evento.preventDefault());
+
+  // Entrega/retirada: tocar de novo na opção marcada desmarca (o campo é opcional).
+  formulario.querySelectorAll<HTMLInputElement>('input[name="entrega"]').forEach((radio) => {
+    let estavaMarcado = false;
+    radio.addEventListener("pointerdown", () => (estavaMarcado = radio.checked));
+    radio.addEventListener("click", () => {
+      if (estavaMarcado) {
+        radio.checked = false;
+        estado.dados.entrega = "";
+        salvar();
+        atualizarLink();
+      }
+      estavaMarcado = false;
+    });
+  });
+
+  botaoComprar.addEventListener("click", () => {
+    atualizarLink();
+    // Não esvazia o carrinho: se o WhatsApp não abrir, a pessoa ainda tem tudo aqui.
+    estado.enviado = true;
+    salvar();
+    avisoEnviado.hidden = false;
+  });
+
+  $("botao-limpar-carrinho").addEventListener("click", () => {
+    estado.itens = [];
+    estado.enviado = false;
+    estado.dados.obs = "";
+    preencherFormulario();
+    mudou();
+    painel.querySelector<HTMLElement>("[data-fechar]")?.focus({ preventScroll: true });
+  });
+
+  // Arrastar a janela de sugestões para baixo fecha.
+  let inicioY: number | null = null;
+  let deslocamento = 0;
+  janelaAdicionado.addEventListener(
+    "touchstart",
+    (evento) => {
+      inicioY = janelaAdicionado.scrollTop <= 0 ? evento.touches[0].clientY : null;
+      deslocamento = 0;
+    },
+    { passive: true }
+  );
+  janelaAdicionado.addEventListener(
+    "touchmove",
+    (evento) => {
+      if (inicioY === null) return;
+      deslocamento = Math.max(0, evento.touches[0].clientY - inicioY);
+      if (deslocamento > 8) {
+        janelaAdicionado.classList.add("arrastando");
+        janelaAdicionado.style.transform = `translateY(${deslocamento}px)`;
+      }
+    },
+    { passive: true }
+  );
+  janelaAdicionado.addEventListener("touchend", () => {
+    if (inicioY === null) return;
+    janelaAdicionado.classList.remove("arrastando");
+    if (deslocamento > 90) fechar();
+    else janelaAdicionado.style.transform = "";
+    inicioY = null;
+    deslocamento = 0;
+  });
+
+  // Outra aba mexeu no carrinho: acompanha.
+  window.addEventListener("storage", (evento) => {
+    if (evento.key !== CHAVE) return;
+    estado = carregar();
+    preencherFormulario();
+    desenharCarrinho();
+    atualizarIcone();
+  });
+
+  preencherFormulario();
+  desenharCarrinho();
+  atualizarIcone();
+</script>

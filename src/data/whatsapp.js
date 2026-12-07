@@ -11,9 +11,7 @@ export const MENSAGENS = {
   generico: "Oi! Vim pelo site da Luméa e quero saber mais 🌿",
 };
 
-export function mensagemProduto(nomeProduto, tamanho) {
-  return `Oi! Quero pedir o ${nomeProduto} no tamanho ${tamanho} que vi no site da Luméa 🌿`;
-}
+// A mensagem do pedido (carrinho) é montada em src/data/carrinho.js.
 
 export function linkWhatsApp(mensagem) {
   return `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`;
