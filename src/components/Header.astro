@@ -1,13 +1,7 @@
 ---
-const itens = [
-  { nome: "Início", href: "/" },
-  { nome: "Chás", href: "/chas/" },
-  { nome: "Temperos", href: "/temperos/" },
-  { nome: "Kits e Presentes", href: "/kits-e-presentes/" },
-  { nome: "Bastidores & Dicas", href: "/bastidores-e-dicas/" },
-  { nome: "Nossa História", href: "/nossa-historia/" },
-  { nome: "Contato", href: "/contato/" },
-];
+import Icone from "./Icone.astro";
+import { PAGINAS, BARRA_CATEGORIAS, estaAtivo } from "../data/navegacao.js";
+import { MENSAGENS, linkWhatsApp } from "../data/whatsapp.js";
 
 const caminhoAtual = new URL(Astro.request.url).pathname;
 ---
@@ -20,14 +14,27 @@ const caminhoAtual = new URL(Astro.request.url).pathname;
 
     <nav class="cabecalho__nav" id="menu-principal" aria-label="Menu principal">
       <ul>
-        {itens.map((item) => (
+        {PAGINAS.map((item) => (
           <li>
-            <a href={item.href} aria-current={caminhoAtual === item.href ? "page" : undefined}>
-              {item.nome}
+            <a href={item.href} aria-current={estaAtivo(item.href, caminhoAtual) ? "page" : undefined}>
+              <span class="cabecalho__nav-icone"><Icone nome={item.icone} tamanho={22} /></span>
+              <span class="cabecalho__nav-textos">
+                <span class="cabecalho__nav-nome">{item.nome}</span>
+                <span class="cabecalho__nav-frase">{item.frase}</span>
+              </span>
             </a>
           </li>
         ))}
       </ul>
+      <a
+        href={linkWhatsApp(MENSAGENS.banner)}
+        class="botao botao--bloco cabecalho__nav-whatsapp"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <Icone nome="whatsapp" tamanho={22} />
+        Pedir pelo WhatsApp
+      </a>
     </nav>
 
     <div class="cabecalho__acoes">
@@ -46,12 +53,32 @@ const caminhoAtual = new URL(Astro.request.url).pathname;
         aria-controls="menu-principal"
         aria-label="Abrir menu"
       >
-        <span></span>
-        <span></span>
-        <span></span>
+        <span class="cabecalho__barrinhas" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="cabecalho__menu-texto" aria-hidden="true">Menu</span>
       </button>
     </div>
   </div>
+
+  <!-- Barra de categorias: fica fixa junto com o cabeçalho (só no celular/tablet) -->
+  <nav class="barra-categorias" aria-label="Categorias">
+    <ul class="barra-categorias__lista">
+      {BARRA_CATEGORIAS.map((item) => {
+        const ativo = estaAtivo(item.href, caminhoAtual);
+        return (
+          <li>
+            <a
+              href={item.href}
+              class={`barra-categorias__pilula${ativo ? " ativa" : ""}`}
+              aria-current={ativo ? "page" : undefined}
+            >
+              <Icone nome={item.icone} tamanho={18} />
+              {item.rotulo}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </nav>
 </header>
 
 <style>
@@ -90,8 +117,15 @@ const caminhoAtual = new URL(Astro.request.url).pathname;
     font-size: 15px;
   }
 
-  .cabecalho__nav a[aria-current="page"] {
+  .cabecalho__nav a[aria-current="page"] .cabecalho__nav-nome {
     border-bottom: 2px solid var(--cor-botao);
+  }
+
+  /* No computador o menu é só texto: ícones, frases e o botão do WhatsApp ficam para o celular. */
+  .cabecalho__nav-icone,
+  .cabecalho__nav-frase,
+  .cabecalho__nav-whatsapp {
+    display: none;
   }
 
   .cabecalho__acoes {
@@ -150,20 +184,42 @@ const caminhoAtual = new URL(Astro.request.url).pathname;
   .cabecalho__hamburguer {
     display: none;
     flex-direction: column;
+    align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
     width: 48px;
     height: 48px;
     background: none;
     border: none;
-    padding: 0 8px;
+    padding: 0;
+    color: var(--cor-texto);
+    cursor: pointer;
   }
 
-  .cabecalho__hamburguer span {
+  .cabecalho__barrinhas {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 24px;
+  }
+
+  .cabecalho__barrinhas span {
     display: block;
     height: 2px;
-    background: var(--cor-texto);
+    background: currentColor;
     border-radius: 2px;
+  }
+
+  .cabecalho__menu-texto {
+    font-family: var(--fonte-texto);
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+
+  /* ---------- Barra de categorias ---------- */
+  .barra-categorias {
+    display: none;
   }
 
   @media (max-width: 640px) {
@@ -194,20 +250,139 @@ const caminhoAtual = new URL(Astro.request.url).pathname;
       transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s;
     }
 
+    .cabecalho__nav {
+      z-index: 2;
+      padding: 8px 0 32px;
+    }
+
     .cabecalho__nav ul {
       flex-direction: column;
       gap: 0;
     }
 
     .cabecalho__nav a {
-      display: block;
-      padding: 14px 20px;
-      font-size: 17px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 20px;
       border-bottom: 1px solid var(--cor-borda);
+    }
+
+    .cabecalho__nav a[aria-current="page"] {
+      background: rgba(184, 146, 74, 0.1);
+    }
+
+    .cabecalho__nav a[aria-current="page"] .cabecalho__nav-nome {
+      border-bottom: none;
+    }
+
+    .cabecalho__nav-icone {
+      flex: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--kraft);
+      color: var(--dourado);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cabecalho__nav-textos {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .cabecalho__nav-nome {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--marrom-madeira);
+    }
+
+    .cabecalho__nav-frase {
+      display: block;
+      font-size: 13px;
+      color: var(--cor-texto-suave);
+    }
+
+    .cabecalho__nav-whatsapp {
+      display: inline-flex;
+      width: calc(100% - 40px);
+      margin: 24px 20px 0;
+      min-height: 52px;
+      font-size: 16px;
     }
 
     .cabecalho__hamburguer {
       display: flex;
+    }
+
+    .barra-categorias {
+      display: block;
+      height: 56px;
+      background: var(--cor-fundo);
+      border-top: 1px solid var(--cor-borda);
+    }
+
+    .barra-categorias__lista {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 100%;
+      margin: 0;
+      padding: 0 16px;
+      list-style: none;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .barra-categorias__lista::-webkit-scrollbar {
+      display: none;
+    }
+
+    .barra-categorias__lista li {
+      flex: none;
+    }
+
+    /* Espaço no fim para o último botão não colar na borda depois de rolar. */
+    .barra-categorias__lista::after {
+      content: "";
+      flex: 0 0 8px;
+    }
+
+    .barra-categorias__pilula {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 var(--respiro, 14px);
+      border: 1px solid var(--dourado);
+      border-radius: 999px;
+      background: var(--creme);
+      color: var(--marrom-madeira);
+      font-family: var(--fonte-texto);
+      font-size: 14px;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .barra-categorias__pilula :global(.icone) {
+      color: var(--dourado);
+    }
+
+    .barra-categorias__pilula.ativa {
+      background: var(--dourado);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .barra-categorias__pilula.ativa :global(.icone) {
+      color: #fff;
     }
   }
 </style>
@@ -218,7 +393,8 @@ const caminhoAtual = new URL(Astro.request.url).pathname;
   const cabecalho = document.getElementById("cabecalho");
 
   const marcarFimCabecalho = () => {
-    const fim = cabecalho?.getBoundingClientRect().bottom ?? 64;
+    const linha = cabecalho?.querySelector(".cabecalho__linha");
+    const fim = linha?.getBoundingClientRect().bottom ?? 64;
     menu?.style.setProperty("--fim-cabecalho", `${Math.max(0, Math.round(fim))}px`);
   };
 
@@ -246,4 +422,59 @@ const caminhoAtual = new URL(Astro.request.url).pathname;
   };
   document.addEventListener("scroll", aoRolar, { passive: true });
   aoRolar();
+
+  // Barra de categorias: escolhe a folga lateral das pílulas (10 a 24px) que deixa a última pílula
+  // visível cortada perto da metade, para ficar claro que dá para rolar para o lado.
+  function ajustarCorteDaBarra() {
+    const lista = document.querySelector<HTMLElement>(".barra-categorias__lista");
+    if (!lista || lista.offsetParent === null) return;
+    lista.style.removeProperty("--respiro");
+    const pilulas = Array.from(lista.querySelectorAll<HTMLElement>(".barra-categorias__pilula"));
+    const respiroAtual = parseFloat(getComputedStyle(pilulas[0]).paddingLeft) || 14;
+    const conteudos = pilulas.map((p) => p.getBoundingClientRect().width - 2 * respiroAtual);
+    const inicio = parseFloat(getComputedStyle(lista).paddingLeft) || 0;
+    const vao = parseFloat(getComputedStyle(lista).columnGap) || 8;
+    const largura = lista.clientWidth;
+
+    let melhor = respiroAtual;
+    let melhorDistancia = Infinity;
+    for (let respiro = 10; respiro <= 24; respiro++) {
+      let esquerda = inicio;
+      for (const conteudo of conteudos) {
+        const larguraPilula = conteudo + 2 * respiro;
+        if (esquerda < largura && esquerda + larguraPilula > largura) {
+          const distancia = Math.abs((largura - esquerda) / larguraPilula - 0.5);
+          if (distancia < melhorDistancia) {
+            melhorDistancia = distancia;
+            melhor = respiro;
+          }
+        }
+        esquerda += larguraPilula + vao;
+      }
+    }
+    if (melhorDistancia !== Infinity) lista.style.setProperty("--respiro", `${melhor}px`);
+  }
+  // Se a página atual estiver lá no fim da lista (ex.: Nossa História), rola a barra até ela aparecer.
+  function mostrarPilulaAtiva() {
+    const lista = document.querySelector<HTMLElement>(".barra-categorias__lista");
+    const ativa = lista?.querySelector<HTMLElement>(".barra-categorias__pilula.ativa");
+    if (!lista || !ativa) return;
+    const r = ativa.getBoundingClientRect();
+    const rl = lista.getBoundingClientRect();
+    if (r.right > rl.right - 16 || r.left < rl.left) {
+      lista.scrollLeft += r.left - rl.left - 16;
+    }
+  }
+
+  function arrumarBarra() {
+    ajustarCorteDaBarra();
+    mostrarPilulaAtiva();
+  }
+
+  arrumarBarra();
+  let esperaRedimensionar: ReturnType<typeof setTimeout> | undefined;
+  window.addEventListener("resize", () => {
+    clearTimeout(esperaRedimensionar);
+    esperaRedimensionar = setTimeout(arrumarBarra, 150);
+  });
 </script>

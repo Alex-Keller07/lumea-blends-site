@@ -1,0 +1,82 @@
+---
+// "O que você procura?": 4 atalhos em uma fileira, logo abaixo do banner da página inicial.
+import Icone from "./Icone.astro";
+import { ATALHOS } from "../data/navegacao.js";
+---
+
+<section class="atalhos" aria-labelledby="atalhos-titulo">
+  <div class="container">
+    <h2 class="atalhos__titulo" id="atalhos-titulo">O que você procura?</h2>
+    <ul class="atalhos__lista">
+      {ATALHOS.map((item) => (
+        <li>
+          <a href={item.href} class="atalhos__item">
+            <span class="atalhos__circulo"><Icone nome={item.icone} tamanho={28} /></span>
+            <span class="atalhos__nome">{item.rotulo}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .atalhos {
+    padding: 8px 0 28px;
+  }
+
+  .atalhos__titulo {
+    font-family: var(--fonte-titulo);
+    font-size: 24px;
+    font-weight: 600;
+    text-align: center;
+    margin: 0 0 14px;
+    color: var(--marrom-escuro);
+  }
+
+  .atalhos__lista {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  .atalhos__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    text-decoration: none;
+    color: var(--marrom-madeira);
+  }
+
+  .atalhos__circulo {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--kraft);
+    color: var(--dourado);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(59, 36, 20, 0.08);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .atalhos__item:hover .atalhos__circulo,
+  .atalhos__item:focus-visible .atalhos__circulo {
+    transform: translateY(-2px);
+    box-shadow: var(--sombra-dourada);
+  }
+
+  .atalhos__nome {
+    font-family: var(--fonte-texto);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+  }
+</style>

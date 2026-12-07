@@ -99,7 +99,10 @@ Trabalhe uma fase de cada vez. Antes de qualquer mudança grande, explique em po
 
 **Menu (fixo no topo):** Início | Chás | Temperos | Kits e Presentes | Bastidores & Dicas | Nossa História | Contato
 
-- Menu fixo (sticky), fundo creme com leve desfoque e sombra suave ao rolar. Logo à esquerda. No celular, menu hambúrguer.
+- Menu fixo (sticky), fundo creme com leve desfoque e sombra suave ao rolar. Logo à esquerda. No celular, menu hambúrguer com a palavra "Menu" (Lato 11px) embaixo das três barrinhas.
+- **Navegação centralizada** em `src/data/navegacao.js` (nomes, links, ícones e frases), usada pelo menu, pela barra de categorias e pelos atalhos. Ícones de linha fina dourados em `src/components/Icone.astro` (sem emojis coloridos).
+- **Barra de categorias fixa** (celular e tablet, até 860px), logo abaixo do menu e fixa junto com ele ao rolar: 56px de altura, fundo creme, linha fina embaixo. Pílulas de 40px (borda dourada de 1px, fundo creme, texto marrom #6B4423, Lato 14px, ícone dourado): Chás · Temperos · Kits e Presentes · Bastidores · Nossa História. Rola para o lado com o dedo, sem barra de rolagem; um script ajusta a folga das pílulas para a última visível aparecer cortada (sinal de que tem mais). A página atual fica preenchida (fundo dourado, texto branco); nas páginas de produto, a categoria do produto fica ativa.
+- **Menu aberto (☰):** cada link com ícone dourado à esquerda e uma frase curta embaixo (Lato 13px): Chás "Blends para chimarrão e infusão" · Temperos "Uma nova expressão de sabor" · Kits e Presentes "Para surpreender quem você ama" · Bastidores & Dicas "Como fazemos e como usar" · Nossa História "Quem dá vida à Luméa" · Contato "Fale com a gente". No fim, botão dourado "Pedir pelo WhatsApp".
 - **Ícone do carrinho** (sacola) no canto superior direito do menu, ao lado do ☰, com bolinha dourada mostrando a quantidade de itens (só aparece quando há item).
 - **Botão flutuante de WhatsApp** fixo no canto inferior direito em todas as páginas (fica escondido enquanto o carrinho ou a janela de sugestões estão abertos).
 
@@ -109,7 +112,9 @@ Trabalhe uma fase de cada vez. Antes de qualquer mudança grande, explique em po
    - Chás: "Chás artesanais para chimarrão e infusão" / botão "Conhecer os chás"
    - Temperos: "Seu churrasco merece Luméa" / botão "Conhecer os temperos"
    - Kit de Natal: "Um carinho para presentear" / botão "Quero um kit"
+   - No celular, o banner tem no máximo 45% da altura da tela, para os atalhos aparecerem sem rolar.
    - Logo abaixo do banner, um espaço branco com o subtítulo "Frutas, flores, ervas e especiarias em combinações autorais, feitas à mão com carinho." e os botões "Pedir pelo WhatsApp" e "Conhecer os blends".
+   - **"O que você procura?"**: 4 atalhos em uma fileira (círculo de 64px kraft com ícone dourado + nome em Lato 13px): Chás · Temperos · Kits · Bastidores.
 3. **Produtos em destaque** (carrossel de cards)
 4. **Apresentação:** "Combinações autorais criadas para *surpreender*" + parágrafo curto
 5. **Categorias:** Chás ("Blends autorais para chimarrão e infusão.") / Temperos ("Uma nova expressão de sabor.") / Kits e Presentes ("Para surpreender quem você ama.")

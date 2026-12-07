@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import HeroCarousel from "../components/HeroCarousel.astro";
+import AtalhosCategorias from "../components/AtalhosCategorias.astro";
 import ProductCarousel from "../components/ProductCarousel.astro";
 import CategoryBlocks from "../components/CategoryBlocks.astro";
 import ProcessSteps from "../components/ProcessSteps.astro";
@@ -23,6 +24,8 @@ const maisAmados = produtos.filter((p) => p.maisAmado);
   descricao="Frutas, flores, ervas e especiarias em combinações autorais, feitas à mão com carinho. Peça pelo WhatsApp."
 >
   <HeroCarousel />
+
+  <AtalhosCategorias />
 
   <ProductCarousel id="carrossel-destaques" titulo="Produtos em destaque" produtos={destaques} verTodosHref="/chas/" />
 
