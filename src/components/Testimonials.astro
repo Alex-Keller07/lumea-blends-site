@@ -2,7 +2,7 @@
 import { depoimentos } from "../data/depoimentos.js";
 ---
 
-<section class="secao anima-entrada">
+<section class="secao anima-entrada" id="depoimentos-secao">
   <div class="container">
     <div class="cabecalho-secao">
       <h2 class="titulo-secao">
@@ -56,19 +56,60 @@ import { depoimentos } from "../data/depoimentos.js";
 </style>
 
 <script>
+  const secao = document.getElementById("depoimentos-secao");
   const trilha = document.getElementById("depoimentos-trilha");
   const reduzMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  if (trilha && !reduzMovimento) {
-    setInterval(() => {
-      const item = trilha.querySelector<HTMLElement>(".depoimentos__item");
-      const largura = item ? item.offsetWidth + 16 : trilha.clientWidth * 0.8;
-      const fim = trilha.scrollWidth - trilha.clientWidth - 4;
-      if (trilha.scrollLeft >= fim) {
-        trilha.scrollTo({ left: 0, behavior: "smooth" });
-      } else {
-        trilha.scrollBy({ left: largura, behavior: "smooth" });
-      }
+  let autoplayTimer: ReturnType<typeof setInterval> | undefined;
+  let resumeTimer: ReturnType<typeof setTimeout> | undefined;
+  let visivel = false;
+  let pausado = false;
+
+  function avancar() {
+    if (!trilha) return;
+    const item = trilha.querySelector<HTMLElement>(".depoimentos__item");
+    const largura = item ? item.offsetWidth + 16 : trilha.clientWidth * 0.8;
+    const fim = trilha.scrollWidth - trilha.clientWidth - 4;
+    if (trilha.scrollLeft >= fim) {
+      trilha.scrollTo({ left: 0, behavior: "smooth" });
+    } else {
+      trilha.scrollBy({ left: largura, behavior: "smooth" });
+    }
+  }
+
+  function atualizarAutoplay() {
+    clearInterval(autoplayTimer);
+    if (visivel && !reduzMovimento && !pausado) {
+      autoplayTimer = setInterval(avancar, 5000);
+    }
+  }
+
+  function pausarTemporariamente() {
+    pausado = true;
+    atualizarAutoplay();
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(() => {
+      pausado = false;
+      atualizarAutoplay();
     }, 5000);
+  }
+
+  trilha?.addEventListener("pointerdown", pausarTemporariamente);
+  trilha?.addEventListener("touchstart", pausarTemporariamente, { passive: true });
+
+  if (secao && "IntersectionObserver" in window) {
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        for (const entrada of entradas) {
+          visivel = entrada.isIntersecting;
+          atualizarAutoplay();
+        }
+      },
+      { threshold: 0.4 }
+    );
+    observador.observe(secao);
+  } else {
+    visivel = true;
+    atualizarAutoplay();
   }
 </script>

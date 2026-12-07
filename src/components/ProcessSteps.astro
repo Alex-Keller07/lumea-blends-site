@@ -8,9 +8,10 @@ const etapas = [
   { titulo: "Degustação no chimarrão", texto: "Antes de chegar até você, cada combinação é provada e aprovada na cuia." },
   { titulo: "Pesagem e embalagem kraft", texto: "Pesamos, embalamos e lacramos com cuidado, prontos para chegar fresquinhos." },
 ];
+const total = etapas.length;
 ---
 
-<section class="secao anima-entrada">
+<section class="secao anima-entrada" id="processo-secao">
   <div class="container">
     <div class="cabecalho-secao">
       <h2 class="titulo-secao">
@@ -18,26 +19,41 @@ const etapas = [
       </h2>
     </div>
 
-    <div class="processo__trilha" id="processo-trilha">
-      {etapas.map((etapa, i) => (
-        <div class="processo__item">
+    <div class="processo__viewport">
+      <div class="processo__trilha" id="processo-trilha">
+        {etapas.map((etapa, i) => (
+          <div class="processo__item">
+            <PlaceholderImage ratio="4 / 5" />
+            <span class="processo__numero">{i + 1}</span>
+            <span class="processo__contador">{i + 1}/{total}</span>
+            <h3 class="processo__titulo">{etapa.titulo}</h3>
+            <p class="texto-apoio processo__texto">{etapa.texto}</p>
+          </div>
+        ))}
+
+        <div class="processo__item processo__item--clone" aria-hidden="true" tabindex="-1">
           <PlaceholderImage ratio="4 / 5" />
-          <span class="processo__numero">{i + 1}</span>
-          <h3 class="processo__titulo">{etapa.titulo}</h3>
-          <p class="texto-apoio">{etapa.texto}</p>
+          <span class="processo__numero">1</span>
+          <span class="processo__contador">1/{total}</span>
+          <h3 class="processo__titulo">{etapas[0].titulo}</h3>
+          <p class="texto-apoio processo__texto">{etapas[0].texto}</p>
         </div>
-      ))}
+      </div>
     </div>
 
-    <div class="processo__bolinhas" id="processo-bolinhas" aria-hidden="true">
+    <div class="processo__bolinhas" id="processo-bolinhas">
       {etapas.map((_, i) => (
-        <span class="processo__bolinha" data-indice={i}></span>
+        <button type="button" class="processo__bolinha" data-indice={i} aria-label={`Ir para a etapa ${i + 1}`}></button>
       ))}
     </div>
   </div>
 </section>
 
 <style>
+  .processo__viewport {
+    overflow: hidden;
+  }
+
   .processo__trilha {
     display: flex;
     gap: 16px;
@@ -45,6 +61,7 @@ const etapas = [
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
 
   .processo__trilha::-webkit-scrollbar {
@@ -73,23 +90,47 @@ const etapas = [
     font-weight: 700;
   }
 
+  .processo__contador {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(59, 36, 20, 0.55);
+    color: var(--creme);
+    font-family: var(--fonte-texto);
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+
   .processo__titulo {
-    font-size: 17px;
+    font-size: 22px;
     margin: 12px 0 6px;
+  }
+
+  .processo__texto {
+    font-size: 15px;
   }
 
   .processo__bolinhas {
     display: none;
   }
 
+  @media (min-width: 641px) {
+    .processo__item--clone {
+      display: none;
+    }
+  }
+
   @media (max-width: 640px) {
     .processo__item {
-      flex-basis: 82%;
+      flex-basis: calc(100% - 40px);
     }
 
     .processo__bolinhas {
       display: flex;
       justify-content: center;
+      align-items: center;
       gap: 8px;
       margin-top: 16px;
     }
@@ -97,42 +138,116 @@ const etapas = [
     .processo__bolinha {
       width: 8px;
       height: 8px;
-      border-radius: 50%;
+      padding: 0;
+      border: none;
+      border-radius: 999px;
       background: var(--cor-fundo-secundaria);
+      transition: width 0.3s ease, background 0.3s ease;
     }
 
     .processo__bolinha.ativa {
+      width: 24px;
       background: var(--cor-botao);
     }
   }
 </style>
 
 <script>
+  const secao = document.getElementById("processo-secao");
   const trilha = document.getElementById("processo-trilha");
-  const bolinhas = document.querySelectorAll<HTMLElement>("#processo-bolinhas .processo__bolinha");
+  const bolinhas = document.querySelectorAll<HTMLButtonElement>("#processo-bolinhas .processo__bolinha");
+  const total = bolinhas.length;
+  const mqMobile = window.matchMedia("(max-width: 640px)");
   const reduzMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  function atualizarBolinhasProcesso() {
-    if (!trilha || !bolinhas.length) return;
+  let autoplayTimer: ReturnType<typeof setInterval> | undefined;
+  let resumeTimer: ReturnType<typeof setTimeout> | undefined;
+  let resetTimer: ReturnType<typeof setTimeout> | undefined;
+  let visivel = false;
+  let pausado = false;
+
+  function passo(): number {
+    if (!trilha) return 0;
     const item = trilha.querySelector<HTMLElement>(".processo__item");
-    const largura = item ? item.offsetWidth + 16 : trilha.clientWidth;
-    const indice = Math.round(trilha.scrollLeft / largura);
-    bolinhas.forEach((b, i) => b.classList.toggle("ativa", i === indice));
+    return item ? item.offsetWidth + 16 : trilha.clientWidth;
   }
 
-  trilha?.addEventListener("scroll", atualizarBolinhasProcesso, { passive: true });
-  atualizarBolinhasProcesso();
+  function indiceAtual(): number {
+    if (!trilha) return 0;
+    return Math.round(trilha.scrollLeft / (passo() || 1));
+  }
 
-  if (trilha && !reduzMovimento) {
-    setInterval(() => {
-      const item = trilha.querySelector<HTMLElement>(".processo__item");
-      const largura = item ? item.offsetWidth + 16 : trilha.clientWidth * 0.5;
-      const fim = trilha.scrollWidth - trilha.clientWidth - 4;
-      if (trilha.scrollLeft >= fim) {
-        trilha.scrollTo({ left: 0, behavior: "smooth" });
-      } else {
-        trilha.scrollBy({ left: largura, behavior: "smooth" });
+  function atualizarBolinhas() {
+    if (!bolinhas.length) return;
+    const i = indiceAtual() % total;
+    bolinhas.forEach((b, idx) => b.classList.toggle("ativa", idx === i));
+  }
+
+  function irPara(indice: number, suave = true) {
+    trilha?.scrollTo({ left: indice * passo(), behavior: suave ? "smooth" : "auto" });
+  }
+
+  function avancar() {
+    const i = indiceAtual();
+
+    if (mqMobile.matches) {
+      const proximo = i + 1;
+      irPara(proximo);
+      if (proximo === total) {
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          irPara(0, false);
+          atualizarBolinhas();
+        }, 520);
       }
-    }, 4000);
+    } else {
+      irPara(i + 1 >= total ? 0 : i + 1);
+    }
   }
+
+  function atualizarAutoplay() {
+    clearInterval(autoplayTimer);
+    if (visivel && !reduzMovimento && !pausado) {
+      autoplayTimer = setInterval(avancar, 4000);
+    }
+  }
+
+  function pausarTemporariamente() {
+    pausado = true;
+    atualizarAutoplay();
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(() => {
+      pausado = false;
+      atualizarAutoplay();
+    }, 5000);
+  }
+
+  trilha?.addEventListener("scroll", atualizarBolinhas, { passive: true });
+  trilha?.addEventListener("pointerdown", pausarTemporariamente);
+  trilha?.addEventListener("touchstart", pausarTemporariamente, { passive: true });
+
+  bolinhas.forEach((b) => {
+    b.addEventListener("click", () => {
+      irPara(Number(b.dataset.indice));
+      pausarTemporariamente();
+    });
+  });
+
+  if (secao && "IntersectionObserver" in window) {
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        for (const entrada of entradas) {
+          visivel = entrada.isIntersecting;
+          atualizarAutoplay();
+        }
+      },
+      { threshold: 0.4 }
+    );
+    observador.observe(secao);
+  } else {
+    visivel = true;
+    atualizarAutoplay();
+  }
+
+  atualizarBolinhas();
 </script>
