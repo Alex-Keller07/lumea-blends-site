@@ -1,0 +1,13 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import CategoryGrid from "../../components/CategoryGrid.astro";
+import produtos from "../../data/produtos.json";
+
+const produtosKits = produtos.filter((p) => p.categoria === "kits");
+---
+
+<Layout titulo="Kits e Presentes" descricao="Kits Luméa para presentear quem você ama.">
+  <Breadcrumb atual="Kits e Presentes" />
+  <CategoryGrid titulo="Kits e Presentes" produtos={produtosKits} />
+</Layout>

@@ -1,0 +1,66 @@
+---
+import Layout from "../layouts/Layout.astro";
+import HeroCarousel from "../components/HeroCarousel.astro";
+import ProductCarousel from "../components/ProductCarousel.astro";
+import CategoryBlocks from "../components/CategoryBlocks.astro";
+import ProcessSteps from "../components/ProcessSteps.astro";
+import BrandStory from "../components/BrandStory.astro";
+import Testimonials from "../components/Testimonials.astro";
+import FaqAccordion from "../components/FaqAccordion.astro";
+import TrustBadges from "../components/TrustBadges.astro";
+import InstagramGrid from "../components/InstagramGrid.astro";
+import ClosingQuote from "../components/ClosingQuote.astro";
+import OrnamentoFolhas from "../components/OrnamentoFolhas.astro";
+import produtos from "../data/produtos.json";
+
+const destaques = produtos.filter((p) => p.destaque);
+const maisAmados = produtos.filter((p) => p.maisAmado);
+---
+
+<Layout titulo="Início" descricao="Chás artesanais para chimarrão e infusão, e temperos naturais Luméa Temperos, feitos à mão em pequenos lotes.">
+  <HeroCarousel />
+
+  <ProductCarousel id="carrossel-destaques" titulo="Produtos em destaque" produtos={destaques} />
+
+  <section class="secao anima-entrada apresentacao">
+    <div class="container apresentacao__conteudo">
+      <h2 class="titulo-secao">
+        Combinações autorais criadas para <span class="destaque-palavra">surpreender</span>
+      </h2>
+      <OrnamentoFolhas centralizado />
+      <p class="texto-apoio">
+        [A DEFINIR: parágrafo curto de apresentação da marca, no tom acolhedor da Luméa.]
+      </p>
+    </div>
+  </section>
+
+  <CategoryBlocks />
+
+  <ProcessSteps />
+
+  <ProductCarousel id="carrossel-mais-amados" titulo="Os mais amados" produtos={maisAmados} />
+
+  <BrandStory />
+
+  <Testimonials />
+
+  <FaqAccordion />
+
+  <TrustBadges />
+
+  <InstagramGrid />
+
+  <ClosingQuote />
+</Layout>
+
+<style>
+  .apresentacao__conteudo {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+  }
+</style>

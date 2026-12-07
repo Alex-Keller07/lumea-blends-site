@@ -1,0 +1,229 @@
+---
+import PlaceholderImage from "./PlaceholderImage.astro";
+import { MENSAGENS, linkWhatsApp } from "../data/whatsapp.js";
+
+const slides = [
+  { titulo: "Chás artesanais para chimarrão e infusão", botao: "Conhecer os chás", href: "/chas/" },
+  { titulo: "Seu churrasco merece Luméa", botao: "Conhecer os temperos", href: "/temperos/" },
+  { titulo: "Um carinho para presentear", botao: "Quero um kit", href: "/kits-e-presentes/" },
+];
+---
+
+<section class="hero" aria-label="Destaques da Luméa">
+  <div class="hero__trilha" id="hero-trilha">
+    {slides.map((slide, i) => (
+      <div class="hero__slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} de ${slides.length}`}>
+        <PlaceholderImage ratio="16 / 9" texto="Foto em breve" class="hero__foto" />
+        <div class="hero__degrade" aria-hidden="true"></div>
+        <div class="hero__texto">
+          <h2 class="hero__titulo">{slide.titulo}</h2>
+          <a href={slide.href} class="botao">{slide.botao}</a>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="hero__bolinhas" id="hero-bolinhas">
+    {slides.map((_, i) => (
+      <button class="hero__bolinha" data-indice={i} aria-label={`Ir para o slide ${i + 1}`}></button>
+    ))}
+  </div>
+</section>
+
+<div class="hero__abaixo container">
+  <p class="texto-apoio">
+    Frutas, flores, ervas e especiarias em combinações autorais, feitas à mão com carinho.
+  </p>
+  <div class="hero__botoes">
+    <a href={linkWhatsApp(MENSAGENS.banner)} class="botao" target="_blank" rel="noopener noreferrer">
+      Pedir pelo WhatsApp
+    </a>
+    <a href="/chas/" class="botao botao--contorno">Conhecer os blends</a>
+  </div>
+</div>
+
+<style>
+  .hero {
+    position: relative;
+  }
+
+  .hero__trilha {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .hero__trilha::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hero__slide {
+    position: relative;
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+  }
+
+  .hero__foto {
+    border-radius: 0;
+    min-height: 260px;
+  }
+
+  @media (min-width: 720px) {
+    .hero__foto {
+      min-height: 420px;
+    }
+  }
+
+  .hero__degrade {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(
+        to right,
+        rgba(59, 36, 20, 0.9) 0%,
+        rgba(59, 36, 20, 0.7) 50%,
+        rgba(59, 36, 20, 0.25) 100%
+      ),
+      radial-gradient(circle at 85% 15%, rgba(232, 190, 120, 0.35) 0%, rgba(232, 190, 120, 0) 45%);
+    pointer-events: none;
+  }
+
+  @media (min-width: 720px) {
+    .hero__degrade {
+      background-image:
+        linear-gradient(
+          to right,
+          rgba(59, 36, 20, 0.9) 0%,
+          rgba(59, 36, 20, 0.6) 35%,
+          rgba(59, 36, 20, 0.15) 65%,
+          rgba(59, 36, 20, 0) 85%
+        ),
+        radial-gradient(circle at 85% 15%, rgba(232, 190, 120, 0.35) 0%, rgba(232, 190, 120, 0) 45%);
+    }
+  }
+
+  .hero__texto {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 1;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    max-width: 90%;
+  }
+
+  .hero__titulo {
+    font-size: 32px;
+    color: var(--creme);
+  }
+
+  @media (min-width: 720px) {
+    .hero__titulo {
+      font-size: 56px;
+    }
+  }
+
+  .hero__bolinhas {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+  }
+
+  .hero__bolinha {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero__bolinha::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--cor-fundo-secundaria);
+    opacity: 0.8;
+  }
+
+  .hero__bolinha.ativa::before {
+    background: var(--cor-botao);
+    opacity: 1;
+  }
+
+  .hero__abaixo {
+    padding: 28px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .hero__botoes {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+</style>
+
+<script>
+  const trilha = document.getElementById("hero-trilha");
+  const bolinhas = document.querySelectorAll<HTMLButtonElement>("#hero-bolinhas .hero__bolinha");
+  const total = bolinhas.length;
+  let indiceAtual = 0;
+  let autoplay: ReturnType<typeof setInterval> | undefined;
+
+  const reduzMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function irParaSlide(indice: number) {
+    if (!trilha) return;
+    indiceAtual = (indice + total) % total;
+    trilha.scrollTo({ left: trilha.clientWidth * indiceAtual, behavior: "smooth" });
+    atualizarBolinhas();
+  }
+
+  function atualizarBolinhas() {
+    bolinhas.forEach((b, i) => b.classList.toggle("ativa", i === indiceAtual));
+  }
+
+  bolinhas.forEach((b) => {
+    b.addEventListener("click", () => {
+      irParaSlide(Number(b.dataset.indice));
+      reiniciarAutoplay();
+    });
+  });
+
+  function iniciarAutoplay() {
+    if (reduzMovimento) return;
+    autoplay = setInterval(() => irParaSlide(indiceAtual + 1), 5000);
+  }
+
+  function reiniciarAutoplay() {
+    if (autoplay) clearInterval(autoplay);
+    iniciarAutoplay();
+  }
+
+  trilha?.addEventListener("scroll", () => {
+    if (!trilha) return;
+    const novoIndice = Math.round(trilha.scrollLeft / trilha.clientWidth);
+    if (novoIndice !== indiceAtual) {
+      indiceAtual = novoIndice;
+      atualizarBolinhas();
+    }
+  });
+
+  atualizarBolinhas();
+  iniciarAutoplay();
+</script>

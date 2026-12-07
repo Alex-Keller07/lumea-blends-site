@@ -1,0 +1,87 @@
+---
+import PlaceholderImage from "./PlaceholderImage.astro";
+
+const etapas = [
+  { titulo: "Escolha dos ingredientes", texto: "Selecionamos frutas, flores, ervas e especiarias uma a uma, só o que está no ponto certo." },
+  { titulo: "Preparo e secagem", texto: "Cortamos e secamos com paciência, para preservar cor, aroma e sabor." },
+  { titulo: "Mistura feita à mão", texto: "Cada blend é combinado à mão, em pequenos lotes, na medida certa." },
+  { titulo: "Degustação no chimarrão", texto: "Antes de chegar até você, cada combinação é provada e aprovada na cuia." },
+  { titulo: "Pesagem e embalagem kraft", texto: "Pesamos, embalamos e lacramos com cuidado, prontos para chegar fresquinhos." },
+];
+---
+
+<section class="secao anima-entrada">
+  <div class="container">
+    <div class="cabecalho-secao">
+      <h2 class="titulo-secao">
+        Do ingrediente à sua <span class="destaque-palavra">cuia</span>
+      </h2>
+    </div>
+
+    <div class="processo__trilha" id="processo-trilha">
+      {etapas.map((etapa, i) => (
+        <div class="processo__item">
+          <PlaceholderImage ratio="4 / 5" />
+          <span class="processo__numero">{i + 1}</span>
+          <h3 class="processo__titulo">{etapa.titulo}</h3>
+          <p class="texto-apoio">{etapa.texto}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .processo__trilha {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 8px;
+  }
+
+  .processo__item {
+    position: relative;
+    flex: 0 0 220px;
+    scroll-snap-align: start;
+  }
+
+  .processo__numero {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--cor-botao);
+    color: var(--cor-botao-texto);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .processo__titulo {
+    font-size: 17px;
+    margin: 12px 0 6px;
+  }
+</style>
+
+<script>
+  const trilha = document.getElementById("processo-trilha");
+  const reduzMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (trilha && !reduzMovimento) {
+    setInterval(() => {
+      const item = trilha.querySelector<HTMLElement>(".processo__item");
+      const largura = item ? item.offsetWidth + 16 : trilha.clientWidth * 0.5;
+      const fim = trilha.scrollWidth - trilha.clientWidth - 4;
+      if (trilha.scrollLeft >= fim) {
+        trilha.scrollTo({ left: 0, behavior: "smooth" });
+      } else {
+        trilha.scrollBy({ left: largura, behavior: "smooth" });
+      }
+    }, 4000);
+  }
+</script>

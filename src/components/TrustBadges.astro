@@ -1,0 +1,40 @@
+---
+const selos = [
+  { titulo: "Feito à mão", texto: "Em pequenos lotes" },
+  { titulo: "Ingredientes naturais", texto: "Frutas, flores, ervas e especiarias" },
+  { titulo: "Entrega em [REGIÃO]", texto: "[A DEFINIR]" },
+  { titulo: "Pagamento facilitado", texto: "[FORMAS DE PAGAMENTO]" },
+];
+---
+
+<section class="secao anima-entrada">
+  <div class="container grade-4">
+    {selos.map((selo) => (
+      <div class="selo">
+        <div class="selo__icone" aria-hidden="true"></div>
+        <h3 class="selo__titulo">{selo.titulo}</h3>
+        <p class="texto-apoio">{selo.texto}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .selo {
+    text-align: center;
+    padding: 12px;
+  }
+
+  .selo__icone {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 10px;
+    border-radius: 50%;
+    border: 2px solid var(--cor-botao);
+  }
+
+  .selo__titulo {
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+</style>

@@ -1,0 +1,169 @@
+---
+import PlaceholderImage from "./PlaceholderImage.astro";
+
+interface Tamanho {
+  nome: string;
+  preco: number | null;
+}
+
+interface Produto {
+  slug: string;
+  nome: string;
+  categoria: string;
+  ingredientes: string[];
+  tamanhos: Tamanho[];
+  novo?: boolean;
+}
+
+interface Props {
+  produto: Produto;
+}
+
+const { produto } = Astro.props;
+
+const precoMinimo = produto.tamanhos
+  .map((t) => t.preco)
+  .filter((p): p is number => typeof p === "number")
+  .sort((a, b) => a - b)[0];
+
+const categoriaPorSlug: Record<string, string> = {
+  chas: "chas",
+  temperos: "temperos",
+  kits: "kits-e-presentes",
+};
+
+const hrefProduto = `/${categoriaPorSlug[produto.categoria] ?? produto.categoria}/${produto.slug}/`;
+---
+
+<article
+  class="card-produto"
+  data-slug={produto.slug}
+  data-categoria={produto.categoria}
+  data-preco-min={precoMinimo ?? ""}
+  data-tamanhos={produto.tamanhos.map((t) => t.nome).join("|")}
+>
+  <a href={hrefProduto} class="card-produto__link-foto">
+    {produto.novo && <span class="card-produto__selo">Novo</span>}
+    <PlaceholderImage ratio="4 / 3" />
+  </a>
+
+  <div class="card-produto__corpo">
+    <a href={hrefProduto}>
+      <h3 class="card-produto__nome destaque-palavra">{produto.nome}</h3>
+    </a>
+    <p class="card-produto__ingredientes">{produto.ingredientes.join(", ")}</p>
+    <p class="card-produto__preco">
+      {precoMinimo ? `a partir de R$ ${precoMinimo.toFixed(2).replace(".", ",")}` : "preço: [A definir]"}
+    </p>
+
+    <div class="card-produto__rodape">
+      {produto.tamanhos.length > 1 ? (
+        <select class="card-produto__tamanho" aria-label={`Tamanho de ${produto.nome}`}>
+          {produto.tamanhos.map((t) => (
+            <option value={t.nome}>{t.nome}</option>
+          ))}
+        </select>
+      ) : (
+        <input type="hidden" class="card-produto__tamanho" value={produto.tamanhos[0]?.nome ?? ""} />
+      )}
+
+      <a href="#" class="botao botao--bloco card-produto__pedir" data-nome={produto.nome}>
+        Pedir no WhatsApp
+      </a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .card-produto {
+    height: 100%;
+    background: var(--cor-fundo);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-card);
+    box-shadow: var(--sombra-card);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .card-produto__link-foto {
+    display: block;
+    position: relative;
+  }
+
+  .card-produto__selo {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: var(--cor-botao);
+    color: var(--cor-botao-texto);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    z-index: 2;
+  }
+
+  .card-produto__corpo {
+    flex: 1;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .card-produto__rodape {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .card-produto__nome {
+    font-size: 20px;
+  }
+
+  .card-produto__ingredientes {
+    font-size: 13px;
+    color: var(--cor-texto-suave);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .card-produto__preco {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .card-produto__tamanho {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: var(--raio-botao);
+    border: 1px solid var(--cor-borda);
+    background: var(--cor-fundo);
+    font-size: 14px;
+  }
+</style>
+
+<script>
+  import { mensagemProduto, linkWhatsApp } from "../data/whatsapp.js";
+
+  function montarLink(botao: HTMLAnchorElement) {
+    const card = botao.closest(".card-produto");
+    const select = card?.querySelector<HTMLSelectElement | HTMLInputElement>(".card-produto__tamanho");
+    const nome = botao.dataset.nome ?? "";
+    const tamanho = select?.value ?? "";
+    botao.setAttribute("href", linkWhatsApp(mensagemProduto(nome, tamanho)));
+    botao.setAttribute("target", "_blank");
+    botao.setAttribute("rel", "noopener noreferrer");
+  }
+
+  document.querySelectorAll<HTMLAnchorElement>(".card-produto__pedir").forEach((botao) => {
+    montarLink(botao);
+    const card = botao.closest(".card-produto");
+    card?.querySelector(".card-produto__tamanho")?.addEventListener("change", () => montarLink(botao));
+  });
+</script>

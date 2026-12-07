@@ -1,0 +1,69 @@
+---
+import { depoimentos } from "../data/depoimentos.js";
+---
+
+<section class="secao anima-entrada">
+  <div class="container">
+    <div class="cabecalho-secao">
+      <h2 class="titulo-secao">
+        A Luméa na rotina de quem já <span class="destaque-palavra">provou</span>
+      </h2>
+    </div>
+
+    <div class="depoimentos__trilha" id="depoimentos-trilha">
+      {depoimentos.map((dep) => (
+        <blockquote class="depoimentos__item">
+          <p>"{dep.texto}"</p>
+          <cite>{dep.nome}</cite>
+        </blockquote>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .depoimentos__trilha {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 8px;
+  }
+
+  .depoimentos__item {
+    flex: 0 0 320px;
+    scroll-snap-align: start;
+    background: var(--cor-fundo-secundaria);
+    border-radius: var(--raio-card);
+    padding: 20px;
+    margin: 0;
+  }
+
+  .depoimentos__item p {
+    font-style: italic;
+    margin-bottom: 10px;
+  }
+
+  .depoimentos__item cite {
+    font-size: 13px;
+    color: var(--cor-texto-suave);
+  }
+</style>
+
+<script>
+  const trilha = document.getElementById("depoimentos-trilha");
+  const reduzMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (trilha && !reduzMovimento) {
+    setInterval(() => {
+      const item = trilha.querySelector<HTMLElement>(".depoimentos__item");
+      const largura = item ? item.offsetWidth + 16 : trilha.clientWidth * 0.8;
+      const fim = trilha.scrollWidth - trilha.clientWidth - 4;
+      if (trilha.scrollLeft >= fim) {
+        trilha.scrollTo({ left: 0, behavior: "smooth" });
+      } else {
+        trilha.scrollBy({ left: largura, behavior: "smooth" });
+      }
+    }, 5000);
+  }
+</script>

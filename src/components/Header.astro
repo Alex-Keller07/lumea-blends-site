@@ -1,0 +1,166 @@
+---
+const itens = [
+  { nome: "Início", href: "/" },
+  { nome: "Chás", href: "/chas/" },
+  { nome: "Temperos", href: "/temperos/" },
+  { nome: "Kits e Presentes", href: "/kits-e-presentes/" },
+  { nome: "Bastidores & Dicas", href: "/bastidores-e-dicas/" },
+  { nome: "Nossa História", href: "/nossa-historia/" },
+  { nome: "Contato", href: "/contato/" },
+];
+
+const caminhoAtual = new URL(Astro.request.url).pathname;
+---
+
+<header class="cabecalho" id="cabecalho">
+  <div class="container cabecalho__linha">
+    <a href="/" class="cabecalho__logo" aria-label="Luméa Blends — início">
+      <span class="cabecalho__logo-texto">Luméa</span>
+    </a>
+
+    <nav class="cabecalho__nav" id="menu-principal" aria-label="Menu principal">
+      <ul>
+        {itens.map((item) => (
+          <li>
+            <a href={item.href} aria-current={caminhoAtual === item.href ? "page" : undefined}>
+              {item.nome}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <button
+      class="cabecalho__hamburguer"
+      id="botao-menu"
+      aria-expanded="false"
+      aria-controls="menu-principal"
+      aria-label="Abrir menu"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</header>
+
+<style>
+  .cabecalho {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--cor-fundo);
+    border-bottom: 1px solid var(--cor-borda);
+  }
+
+  .cabecalho.com-sombra {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  }
+
+  .cabecalho__linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .cabecalho__logo-texto {
+    font-family: var(--fonte-titulo);
+    font-size: 24px;
+    letter-spacing: 0.04em;
+  }
+
+  .cabecalho__nav ul {
+    display: flex;
+    gap: 28px;
+  }
+
+  .cabecalho__nav a {
+    font-size: 15px;
+  }
+
+  .cabecalho__nav a[aria-current="page"] {
+    border-bottom: 2px solid var(--cor-botao);
+  }
+
+  .cabecalho__hamburguer {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 32px;
+    height: 32px;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+
+  .cabecalho__hamburguer span {
+    display: block;
+    height: 2px;
+    background: var(--cor-texto);
+    border-radius: 2px;
+  }
+
+  @media (max-width: 860px) {
+    .cabecalho__nav {
+      position: fixed;
+      inset: 64px 0 0 0;
+      background: var(--cor-fundo);
+      transform: translateY(-110%);
+      transition: transform 0.25s ease;
+      overflow-y: auto;
+      padding: 24px 0;
+    }
+
+    .cabecalho__nav.aberto {
+      transform: translateY(0);
+    }
+
+    .cabecalho__nav ul {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .cabecalho__nav a {
+      display: block;
+      padding: 14px 20px;
+      font-size: 17px;
+      border-bottom: 1px solid var(--cor-borda);
+    }
+
+    .cabecalho__hamburguer {
+      display: flex;
+    }
+  }
+</style>
+
+<script>
+  const botaoMenu = document.getElementById("botao-menu");
+  const menu = document.getElementById("menu-principal");
+  const cabecalho = document.getElementById("cabecalho");
+
+  botaoMenu?.addEventListener("click", () => {
+    const aberto = menu?.classList.toggle("aberto");
+    botaoMenu.setAttribute("aria-expanded", aberto ? "true" : "false");
+    botaoMenu.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
+  });
+
+  menu?.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      menu.classList.remove("aberto");
+      botaoMenu?.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  const aoRolar = () => {
+    if (window.scrollY > 4) {
+      cabecalho?.classList.add("com-sombra");
+    } else {
+      cabecalho?.classList.remove("com-sombra");
+    }
+  };
+  document.addEventListener("scroll", aoRolar, { passive: true });
+  aoRolar();
+</script>

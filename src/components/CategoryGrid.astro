@@ -1,0 +1,306 @@
+---
+import ProductCard from "./ProductCard.astro";
+
+interface Tamanho {
+  nome: string;
+  preco: number | null;
+}
+
+interface Produto {
+  slug: string;
+  nome: string;
+  categoria: string;
+  ingredientes: string[];
+  tamanhos: Tamanho[];
+  novo?: boolean;
+}
+
+interface Props {
+  titulo: string;
+  produtos: Produto[];
+  porPagina?: number;
+}
+
+const { titulo, produtos, porPagina = 8 } = Astro.props;
+
+const tamanhosUnicos = Array.from(new Set(produtos.flatMap((p) => p.tamanhos.map((t) => t.nome)))).sort();
+---
+
+<section class="secao categoria">
+  <div class="container">
+    <div class="categoria__cabecalho">
+      <h1 class="titulo-secao">{titulo}</h1>
+      <p class="texto-apoio" id="contagem-produtos">{produtos.length} produtos</p>
+    </div>
+
+    <div class="categoria__corpo">
+      <aside class="categoria__filtros" aria-label="Filtros">
+        <h2 class="categoria__filtros-titulo">Filtrar por</h2>
+
+        <fieldset class="categoria__grupo-filtro">
+          <legend>Tamanho</legend>
+          {tamanhosUnicos.map((tamanho) => (
+            <label class="categoria__opcao-filtro">
+              <input type="checkbox" name="tamanho" value={tamanho} />
+              {tamanho}
+            </label>
+          ))}
+        </fieldset>
+
+        <fieldset class="categoria__grupo-filtro">
+          <legend>Preço</legend>
+          <div class="categoria__preco-campos">
+            <label>
+              De
+              <input type="number" id="preco-de" min="0" placeholder="R$" />
+            </label>
+            <label>
+              Até
+              <input type="number" id="preco-ate" min="0" placeholder="R$" />
+            </label>
+          </div>
+          <button class="botao botao--pequeno botao--bloco" id="aplicar-preco" type="button">Aplicar</button>
+        </fieldset>
+
+        <button class="botao--contorno botao botao--pequeno botao--bloco" id="limpar-filtros" type="button">
+          Limpar filtros
+        </button>
+      </aside>
+
+      <div class="categoria__lista">
+        <div class="categoria__ordenar">
+          <label for="ordenar-por">Ordenar por</label>
+          <select id="ordenar-por">
+            <option value="destaque">Destaque</option>
+            <option value="price-ascending">Preço: menor ao maior</option>
+            <option value="price-descending">Preço: maior ao menor</option>
+            <option value="alpha-ascending">A - Z</option>
+            <option value="alpha-descending">Z - A</option>
+            <option value="best-selling">Mais vendidos</option>
+          </select>
+        </div>
+
+        <div class="categoria__grade grade-3" id="grade-produtos">
+          {produtos.map((produto, i) => (
+            <div class="categoria__item" data-indice={i} data-nome={produto.nome}>
+              <ProductCard produto={produto} />
+            </div>
+          ))}
+        </div>
+
+        <p class="texto-apoio" id="aviso-sem-resultado" hidden>Nenhum produto encontrado com esses filtros.</p>
+
+        <div class="categoria__mostrar-mais">
+          <button class="botao botao--contorno" id="mostrar-mais" data-por-pagina={porPagina}>
+            Mostrar mais produtos
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .categoria__cabecalho {
+    padding: 16px 0 24px;
+  }
+
+  .categoria__corpo {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  @media (min-width: 860px) {
+    .categoria__corpo {
+      grid-template-columns: 220px 1fr;
+    }
+  }
+
+  .categoria__filtros-titulo {
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+  }
+
+  .categoria__grupo-filtro {
+    border: none;
+    padding: 0;
+    margin: 0 0 20px;
+  }
+
+  .categoria__grupo-filtro legend {
+    font-weight: 600;
+    margin-bottom: 8px;
+    padding: 0;
+  }
+
+  .categoria__opcao-filtro {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    padding: 4px 0;
+  }
+
+  .categoria__preco-campos {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .categoria__preco-campos label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    flex: 1;
+  }
+
+  .categoria__preco-campos input {
+    padding: 6px 8px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-botao);
+  }
+
+  .categoria__ordenar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+
+  .categoria__ordenar select {
+    padding: 8px 10px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-botao);
+    background: var(--cor-fundo);
+  }
+
+  .categoria__item.oculto-filtro,
+  .categoria__item.oculto-paginacao {
+    display: none;
+  }
+
+  .categoria__mostrar-mais {
+    display: flex;
+    justify-content: center;
+    margin-top: 28px;
+  }
+
+  #mostrar-mais[hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  const grade = document.getElementById("grade-produtos");
+  const itens = Array.from(document.querySelectorAll<HTMLElement>(".categoria__item"));
+  const botaoMostrarMais = document.getElementById("mostrar-mais") as HTMLButtonElement | null;
+  const porPagina = Number(botaoMostrarMais?.dataset.porPagina ?? 8);
+  const contagem = document.getElementById("contagem-produtos");
+  const aviso = document.getElementById("aviso-sem-resultado");
+
+  let visiveis = porPagina;
+
+  function lerCard(item: HTMLElement) {
+    const card = item.querySelector<HTMLElement>(".card-produto");
+    return {
+      precoMin: card?.dataset.precoMin ? Number(card.dataset.precoMin) : null,
+      tamanhos: card?.dataset.tamanhos ? card.dataset.tamanhos.split("|") : [],
+      nome: item.dataset.nome ?? "",
+    };
+  }
+
+  function tamanhosSelecionados() {
+    return Array.from(
+      document.querySelectorAll<HTMLInputElement>('input[name="tamanho"]:checked')
+    ).map((i) => i.value);
+  }
+
+  function aplicarFiltrosEOrdenacao() {
+    const tamanhos = tamanhosSelecionados();
+    const de = Number((document.getElementById("preco-de") as HTMLInputElement)?.value || 0);
+    const ate = Number((document.getElementById("preco-ate") as HTMLInputElement)?.value || Infinity);
+
+    let visiveisAposFiltro = 0;
+
+    itens.forEach((item) => {
+      const dados = lerCard(item);
+      const passaTamanho = tamanhos.length === 0 || dados.tamanhos.some((t) => tamanhos.includes(t));
+      const passaPreco = dados.precoMin === null || (dados.precoMin >= de && dados.precoMin <= ate);
+      const passa = passaTamanho && passaPreco;
+
+      item.classList.toggle("oculto-filtro", !passa);
+      if (passa) visiveisAposFiltro++;
+    });
+
+    if (contagem) contagem.textContent = `${visiveisAposFiltro} produtos`;
+    aviso?.toggleAttribute("hidden", visiveisAposFiltro !== 0 ? true : false);
+
+    visiveis = porPagina;
+    aplicarPaginacao();
+  }
+
+  function aplicarPaginacao() {
+    const visiveisPorFiltro = itens.filter((i) => !i.classList.contains("oculto-filtro"));
+    visiveisPorFiltro.forEach((item, i) => {
+      item.classList.toggle("oculto-paginacao", i >= visiveis);
+    });
+    if (botaoMostrarMais) {
+      botaoMostrarMais.hidden = visiveis >= visiveisPorFiltro.length;
+    }
+  }
+
+  function ordenar(criterio: string) {
+    const ordenados = [...itens];
+
+    if (criterio === "alpha-ascending") {
+      ordenados.sort((a, b) => lerCard(a).nome.localeCompare(lerCard(b).nome));
+    } else if (criterio === "alpha-descending") {
+      ordenados.sort((a, b) => lerCard(b).nome.localeCompare(lerCard(a).nome));
+    } else if (criterio === "price-ascending" || criterio === "price-descending") {
+      ordenados.sort((a, b) => {
+        const pa = lerCard(a).precoMin;
+        const pb = lerCard(b).precoMin;
+        if (pa === null && pb === null) return 0;
+        if (pa === null) return 1;
+        if (pb === null) return -1;
+        return criterio === "price-ascending" ? pa - pb : pb - pa;
+      });
+    } else {
+      ordenados.sort((a, b) => Number(a.dataset.indice) - Number(b.dataset.indice));
+    }
+
+    ordenados.forEach((item) => grade?.appendChild(item));
+    visiveis = porPagina;
+    aplicarPaginacao();
+  }
+
+  document.querySelectorAll('input[name="tamanho"]').forEach((input) => {
+    input.addEventListener("change", aplicarFiltrosEOrdenacao);
+  });
+
+  document.getElementById("aplicar-preco")?.addEventListener("click", aplicarFiltrosEOrdenacao);
+
+  document.getElementById("limpar-filtros")?.addEventListener("click", () => {
+    document.querySelectorAll<HTMLInputElement>('input[name="tamanho"]').forEach((i) => (i.checked = false));
+    (document.getElementById("preco-de") as HTMLInputElement).value = "";
+    (document.getElementById("preco-ate") as HTMLInputElement).value = "";
+    aplicarFiltrosEOrdenacao();
+  });
+
+  document.getElementById("ordenar-por")?.addEventListener("change", (ev) => {
+    ordenar((ev.target as HTMLSelectElement).value);
+  });
+
+  botaoMostrarMais?.addEventListener("click", () => {
+    visiveis += porPagina;
+    aplicarPaginacao();
+  });
+
+  aplicarPaginacao();
+</script>

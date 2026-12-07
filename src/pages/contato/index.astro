@@ -1,0 +1,50 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import FaqAccordion from "../../components/FaqAccordion.astro";
+import { MENSAGENS, linkWhatsApp } from "../../data/whatsapp.js";
+---
+
+<Layout titulo="Contato" descricao="WhatsApp, Instagram, região de entrega e perguntas frequentes da Luméa Blends.">
+  <Breadcrumb atual="Contato" />
+
+  <section class="secao">
+    <div class="container">
+      <h1 class="titulo-secao">Contato</h1>
+      <p class="texto-apoio" style="margin: 10px 0 24px;">
+        Fale com a gente ou tire suas dúvidas antes de pedir.
+      </p>
+
+      <div class="contato__grade grade-3">
+        <a href={linkWhatsApp(MENSAGENS.generico)} target="_blank" rel="noopener noreferrer" class="contato__cartao">
+          <h2>WhatsApp</h2>
+          <p class="texto-apoio">Fale diretamente com a Luméa.</p>
+        </a>
+        <a href="https://www.instagram.com/lumea.blends" target="_blank" rel="noopener noreferrer" class="contato__cartao">
+          <h2>Instagram</h2>
+          <p class="texto-apoio">@lumea.blends</p>
+        </a>
+        <div class="contato__cartao">
+          <h2>Entrega</h2>
+          <p class="texto-apoio">Região de entrega: [A DEFINIR]</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <FaqAccordion id="perguntas-frequentes" />
+</Layout>
+
+<style>
+  .contato__cartao {
+    display: block;
+    padding: 20px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-card);
+  }
+
+  .contato__cartao h2 {
+    font-size: 18px;
+    margin-bottom: 6px;
+  }
+</style>

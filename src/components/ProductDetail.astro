@@ -1,0 +1,176 @@
+---
+import PlaceholderImage from "./PlaceholderImage.astro";
+import ProductCarousel from "./ProductCarousel.astro";
+import Breadcrumb from "./Breadcrumb.astro";
+import produtosTodos from "../data/produtos.json";
+
+interface Tamanho {
+  nome: string;
+  preco: number | null;
+}
+
+interface Produto {
+  slug: string;
+  nome: string;
+  categoria: string;
+  ingredientes: string[];
+  descricao: string;
+  sensacao: string;
+  comoUsar: { chimarrao: string | null; infusao: string | null };
+  tamanhos: Tamanho[];
+  video: string | null;
+}
+
+interface Props {
+  produto: Produto;
+  nomeCategoria: string;
+}
+
+const { produto, nomeCategoria } = Astro.props;
+
+const relacionados = produtosTodos.filter(
+  (p) => p.categoria === produto.categoria && p.slug !== produto.slug
+);
+---
+
+<Breadcrumb atual={produto.nome} />
+
+<section class="secao">
+  <div class="container produto">
+    <div class="produto__galeria">
+      <PlaceholderImage ratio="1 / 1" texto="Foto principal em breve" />
+      <div class="produto__miniaturas grade-4">
+        <PlaceholderImage ratio="1 / 1" />
+        <PlaceholderImage ratio="1 / 1" />
+        <PlaceholderImage ratio="1 / 1" />
+      </div>
+    </div>
+
+    <div class="produto__info">
+      <span class="rotulo">{nomeCategoria}</span>
+      <h1 class="destaque-palavra produto__nome">{produto.nome}</h1>
+      <p class="produto__ingredientes">{produto.ingredientes.join(", ")}</p>
+      <p class="texto-apoio">{produto.descricao}</p>
+
+      <div class="produto__bloco">
+        <h2 class="produto__subtitulo">Sensação e sabor</h2>
+        <p class="texto-apoio">{produto.sensacao}</p>
+      </div>
+
+      {(produto.comoUsar.chimarrao || produto.comoUsar.infusao) && (
+        <div class="produto__bloco">
+          <h2 class="produto__subtitulo">Como usar</h2>
+          {produto.comoUsar.chimarrao && <p class="texto-apoio"><strong>No chimarrão:</strong> {produto.comoUsar.chimarrao}</p>}
+          {produto.comoUsar.infusao && <p class="texto-apoio"><strong>Na infusão:</strong> {produto.comoUsar.infusao}</p>}
+        </div>
+      )}
+
+      <div
+        class="produto__compra card-produto"
+        data-slug={produto.slug}
+        data-categoria={produto.categoria}
+        data-tamanhos={produto.tamanhos.map((t) => t.nome).join("|")}
+      >
+        {produto.tamanhos.length > 1 ? (
+          <select class="card-produto__tamanho" aria-label={`Tamanho de ${produto.nome}`}>
+            {produto.tamanhos.map((t) => (
+              <option value={t.nome}>
+                {t.nome} {t.preco ? `— R$ ${t.preco.toFixed(2).replace(".", ",")}` : "— preço a definir"}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input type="hidden" class="card-produto__tamanho" value={produto.tamanhos[0]?.nome ?? ""} />
+        )}
+
+        <a href="#" class="botao botao--bloco card-produto__pedir" data-nome={produto.nome}>
+          Pedir no WhatsApp
+        </a>
+      </div>
+
+      {produto.video && (
+        <div class="produto__bloco">
+          <h2 class="produto__subtitulo">Vídeo de uso</h2>
+          <p class="texto-apoio">[A DEFINIR: incorporação leve do vídeo]</p>
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { mensagemProduto, linkWhatsApp } from "../data/whatsapp.js";
+
+  function montarLink(botao: HTMLAnchorElement) {
+    const card = botao.closest(".card-produto");
+    const select = card?.querySelector<HTMLSelectElement | HTMLInputElement>(".card-produto__tamanho");
+    const nome = botao.dataset.nome ?? "";
+    const tamanho = select?.value ?? "";
+    botao.setAttribute("href", linkWhatsApp(mensagemProduto(nome, tamanho)));
+    botao.setAttribute("target", "_blank");
+    botao.setAttribute("rel", "noopener noreferrer");
+  }
+
+  document.querySelectorAll<HTMLAnchorElement>(".produto__compra .card-produto__pedir").forEach((botao) => {
+    montarLink(botao);
+    const card = botao.closest(".card-produto");
+    card?.querySelector(".card-produto__tamanho")?.addEventListener("change", () => montarLink(botao));
+  });
+</script>
+
+{relacionados.length > 0 && (
+  <ProductCarousel id="produtos-relacionados" titulo="Você também vai gostar" produtos={relacionados} />
+)}
+
+<style>
+  .produto {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  @media (min-width: 860px) {
+    .produto {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .produto__miniaturas {
+    margin-top: 12px;
+  }
+
+  .produto__nome {
+    font-size: 30px;
+    margin: 6px 0 10px;
+  }
+
+  .produto__ingredientes {
+    font-size: 14px;
+    color: var(--cor-texto-suave);
+    margin-bottom: 14px;
+  }
+
+  .produto__bloco {
+    margin-top: 20px;
+  }
+
+  .produto__subtitulo {
+    font-size: 17px;
+    margin-bottom: 6px;
+  }
+
+  .produto__compra {
+    margin-top: 24px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .produto__compra .card-produto__tamanho {
+    width: 100%;
+    padding: 10px;
+    border-radius: var(--raio-botao);
+    border: 1px solid var(--cor-borda);
+  }
+</style>

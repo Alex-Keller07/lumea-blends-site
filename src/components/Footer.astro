@@ -1,0 +1,98 @@
+---
+import { MENSAGENS, linkWhatsApp } from "../data/whatsapp.js";
+
+const linksRapidos = [
+  { nome: "Chás", href: "/chas/" },
+  { nome: "Temperos", href: "/temperos/" },
+  { nome: "Kits e Presentes", href: "/kits-e-presentes/" },
+  { nome: "Bastidores & Dicas", href: "/bastidores-e-dicas/" },
+  { nome: "Nossa História", href: "/nossa-historia/" },
+  { nome: "Contato", href: "/contato/" },
+];
+---
+
+<footer class="rodape">
+  <div class="container rodape__grade">
+    <div>
+      <span class="cabecalho__logo-texto">Luméa</span>
+      <p class="texto-apoio" style="margin-top: 12px;">
+        Combinações autorais criadas para surpreender.
+      </p>
+    </div>
+
+    <div>
+      <h2 class="rodape__titulo">Navegue</h2>
+      <ul>
+        {linksRapidos.map((link) => (
+          <li><a href={link.href}>{link.nome}</a></li>
+        ))}
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="rodape__titulo">Fale com a gente</h2>
+      <ul>
+        <li>
+          <a href={linkWhatsApp(MENSAGENS.rodape)} target="_blank" rel="noopener noreferrer">
+            WhatsApp
+          </a>
+        </li>
+        <li>
+          <a href="https://www.instagram.com/lumea.blends" target="_blank" rel="noopener noreferrer">
+            Instagram @lumea.blends
+          </a>
+        </li>
+        <li><a href="/contato/#perguntas-frequentes">Perguntas frequentes</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="rodape__titulo">Entrega e pagamento</h2>
+      <p class="texto-apoio">Região de entrega: [A DEFINIR]</p>
+      <p class="texto-apoio" style="margin-top: 6px;">Formas de pagamento: [A DEFINIR]</p>
+    </div>
+  </div>
+
+  <div class="container rodape__copy">
+    <p>© {new Date().getFullYear()} Luméa Blends. Todos os direitos reservados.</p>
+  </div>
+</footer>
+
+<style>
+  .rodape {
+    background: var(--cor-fundo-secundaria);
+    border-top: 1px solid var(--cor-borda);
+    margin-top: 40px;
+  }
+
+  .rodape__grade {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 48px 0 24px;
+  }
+
+  @media (min-width: 720px) {
+    .rodape__grade {
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    }
+  }
+
+  .rodape__titulo {
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 14px;
+  }
+
+  .rodape ul li {
+    margin-bottom: 8px;
+  }
+
+  .rodape__copy {
+    border-top: 1px solid var(--cor-borda);
+    padding: 16px 0 28px;
+    font-size: 13px;
+    color: var(--cor-texto-suave);
+  }
+</style>

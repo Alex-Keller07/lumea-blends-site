@@ -1,0 +1,22 @@
+---
+interface Props {
+  centralizado?: boolean;
+}
+
+const { centralizado = false } = Astro.props;
+---
+
+<svg
+  class={`ornamento-folhas ${centralizado ? "ornamento-folhas--centro" : ""}`}
+  viewBox="0 0 120 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.2"
+  aria-hidden="true"
+>
+  <path d="M2 12 H46" />
+  <path d="M74 12 H118" />
+  <path d="M60 12 L54 4 M60 12 L66 4 M60 12 L54 20 M60 12 L66 20" />
+  <path d="M30 12 C33 7 39 7 42 12 C39 17 33 17 30 12 Z" />
+  <path d="M78 12 C81 7 87 7 90 12 C87 17 81 17 78 12 Z" />
+</svg>

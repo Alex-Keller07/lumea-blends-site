@@ -1,0 +1,24 @@
+---
+import PlaceholderImage from "./PlaceholderImage.astro";
+---
+
+<section class="secao anima-entrada">
+  <div class="container">
+    <div class="cabecalho-secao">
+      <h2 class="titulo-secao">
+        Siga <span class="destaque-palavra">@lumea.blends</span>
+      </h2>
+      <a href="https://www.instagram.com/lumea.blends" target="_blank" rel="noopener noreferrer" class="botao botao--contorno botao--pequeno">
+        Ver no Instagram
+      </a>
+    </div>
+
+    <div class="grade-4">
+      {[1, 2, 3, 4].map(() => (
+        <a href="https://www.instagram.com/lumea.blends" target="_blank" rel="noopener noreferrer">
+          <PlaceholderImage ratio="1 / 1" />
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

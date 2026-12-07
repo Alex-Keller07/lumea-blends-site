@@ -1,0 +1,203 @@
+[
+  {
+    "slug": "doce-descoberta",
+    "nome": "Doce Descoberta",
+    "categoria": "chas",
+    "ingredientes": ["Poejo", "Maçã", "Morango", "Anis-estrelado", "Raspas de coco"],
+    "descricao": "[A DEFINIR: descrição curta do blend Doce Descoberta]",
+    "sensacao": "[A DEFINIR]",
+    "comoUsar": {
+      "chimarrao": "[A DEFINIR]",
+      "infusao": "[A DEFINIR]"
+    },
+    "tamanhos": [
+      { "nome": "Sachê 20g", "preco": null },
+      { "nome": "Pacote 50g", "preco": null },
+      { "nome": "Pacote 100g", "preco": null }
+    ],
+    "fotos": [],
+    "video": null,
+    "destaque": true,
+    "maisAmado": false,
+    "novo": true
+  },
+  {
+    "slug": "harmonia",
+    "nome": "Harmonia",
+    "categoria": "chas",
+    "ingredientes": ["[A DEFINIR]"],
+    "descricao": "[A DEFINIR: descrição curta do blend Harmonia]",
+    "sensacao": "[A DEFINIR]",
+    "comoUsar": {
+      "chimarrao": "[A DEFINIR]",
+      "infusao": "[A DEFINIR]"
+    },
+    "tamanhos": [
+      { "nome": "Sachê 20g", "preco": null },
+      { "nome": "Pacote 50g", "preco": null },
+      { "nome": "Pacote 100g", "preco": null }
+    ],
+    "fotos": [],
+    "video": null,
+    "destaque": true,
+    "maisAmado": true,
+    "novo": false
+  },
+  {
+    "slug": "manha-serena",
+    "nome": "Manhã Serena",
+    "categoria": "chas",
+    "ingredientes": ["[A DEFINIR]"],
+    "descricao": "Leveza, equilíbrio e bem-estar.",
+    "sensacao": "[A DEFINIR]",
+    "comoUsar": {
+      "chimarrao": "[A DEFINIR]",
+      "infusao": "[A DEFINIR]"
+    },
+    "tamanhos": [
+      { "nome": "Sachê 20g", "preco": null },
+      { "nome": "Pacote 50g", "preco": null },
+      { "nome": "Pacote 100g", "preco": null }
+    ],
+    "fotos": [],
+    "video": null,
+    "destaque": false,
+    "maisAmado": true,
+    "novo": false
+  },
+  {
+    "slug": "pega-marido",
+    "nome": "Pega Marido",
+    "categoria": "temperos",
+    "ingredientes": ["[A DEFINIR]"],
+    "descricao": "[A DEFINIR]",
+    "sensacao": "[A DEFINIR]",
+    "comoUsar": { "chimarrao": null, "infusao": null },
+    "tamanhos": [{ "nome": "Pote 100g", "preco": null }],
+    "fotos": [],
+    "video": null,
+    "destaque": true,
+    "maisAmado": false,
+    "novo": false
+  },
+  {
+    "slug": "paprica-defumada-premium",
+    "nome": "Páprica Defumada Premium",
+    "categoria": "temperos",
+    "ingredientes": ["[A DEFINIR]"],
+    "descricao": "[A DEFINIR]",
+    "sensacao": "[A DEFINIR]",
+    "comoUsar": { "chimarrao": null, "infusao": null },
+    "tamanhos": [{ "nome": "Pote 100g", "preco": null }],
+    "fotos": [],
+    "video": null,
+    "destaque": false,
+    "maisAmado": false,
+    "novo": false
+  },
+  {
+    "slug": "cebola-salsa-e-alho",
+    "nome": "Cebola, Salsa e Alho",
+    "categoria": "temperos",
+    "ingredientes": ["[A DEFINIR]"],
+    "descricao": "[A DEFINIR]",
+    "sensacao": "[A DEFINIR]",
+    "comoUsar": { "chimarrao": null, "infusao": null },
+    "tamanhos": [{ "nome": "Pote 100g", "preco": null }],
+    "fotos": [],
+    "video": null,
+    "destaque": false,
+    "maisAmado": false,
+    "novo": false
+  },
+  {
+    "slug": "chimichurri-sem-pimenta",
+    "nome": "Chimichurri sem Pimenta",
+    "categoria": "temperos",
+    "ingredientes": ["[A DEFINIR]"],
+    "descricao": "[A DEFINIR]",
+    "sensacao": "[A DEFINIR]",
+    "comoUsar": { "chimarrao": null, "infusao": null },
+    "tamanhos": [{ "nome": "Pote 100g", "preco": null }],
+    "fotos": [],
+    "video": null,
+    "destaque": true,
+    "maisAmado": false,
+    "novo": false
+  },
+  {
+    "slug": "tempero-de-eda",
+    "nome": "Tempero de Eda",
+    "categoria": "temperos",
+    "ingredientes": ["[A DEFINIR]"],
+    "descricao": "[A DEFINIR]",
+    "sensacao": "[A DEFINIR]",
+    "comoUsar": { "chimarrao": null, "infusao": null },
+    "tamanhos": [{ "nome": "Pote 100g", "preco": null }],
+    "fotos": [],
+    "video": null,
+    "destaque": false,
+    "maisAmado": true,
+    "novo": false
+  },
+  {
+    "slug": "tempero-ana-maria",
+    "nome": "Tempero Ana Maria",
+    "categoria": "temperos",
+    "ingredientes": ["[A DEFINIR]"],
+    "descricao": "[A DEFINIR]",
+    "sensacao": "[A DEFINIR]",
+    "comoUsar": { "chimarrao": null, "infusao": null },
+    "tamanhos": [{ "nome": "Pote 100g", "preco": null }],
+    "fotos": [],
+    "video": null,
+    "destaque": false,
+    "maisAmado": false,
+    "novo": false
+  },
+  {
+    "slug": "tempero-para-churrasco-com-pimenta",
+    "nome": "Tempero para Churrasco com Pimenta",
+    "categoria": "temperos",
+    "ingredientes": ["[A DEFINIR]"],
+    "descricao": "[A DEFINIR]",
+    "sensacao": "[A DEFINIR]",
+    "comoUsar": { "chimarrao": null, "infusao": null },
+    "tamanhos": [{ "nome": "Pote 100g", "preco": null }],
+    "fotos": [],
+    "video": null,
+    "destaque": false,
+    "maisAmado": false,
+    "novo": false
+  },
+  {
+    "slug": "sal-de-parrilla-defumado",
+    "nome": "Sal de Parrilla Defumado",
+    "categoria": "temperos",
+    "ingredientes": ["[A DEFINIR]"],
+    "descricao": "[A DEFINIR: nome a confirmar]",
+    "sensacao": "[A DEFINIR]",
+    "comoUsar": { "chimarrao": null, "infusao": null },
+    "tamanhos": [{ "nome": "Pote 100g", "preco": null }],
+    "fotos": [],
+    "video": null,
+    "destaque": false,
+    "maisAmado": false,
+    "novo": false
+  },
+  {
+    "slug": "kit-de-natal-lumea",
+    "nome": "Kit de Natal Luméa",
+    "categoria": "kits",
+    "ingredientes": ["[A DEFINIR: produtos que compõem o kit]"],
+    "descricao": "Um carinho para presentear.",
+    "sensacao": "[A DEFINIR]",
+    "comoUsar": { "chimarrao": null, "infusao": null },
+    "tamanhos": [{ "nome": "Kit único", "preco": null }],
+    "fotos": [],
+    "video": null,
+    "destaque": true,
+    "maisAmado": false,
+    "novo": false
+  }
+]

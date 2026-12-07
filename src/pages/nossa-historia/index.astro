@@ -1,0 +1,39 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import PlaceholderImage from "../../components/PlaceholderImage.astro";
+import ProcessSteps from "../../components/ProcessSteps.astro";
+---
+
+<Layout titulo="Nossa História" descricao="Quem cria os blends da Luméa, por que tudo é feito à mão, valores e parcerias.">
+  <Breadcrumb atual="Nossa História" />
+
+  <section class="secao">
+    <div class="container historia-pagina">
+      <PlaceholderImage ratio="1 / 1" texto="Foto da criadora em breve" />
+      <div>
+        <h1 class="titulo-secao">Nossa História</h1>
+        <p class="texto-apoio">[A DEFINIR: história completa da marca — quem cria os blends, por que tudo é feito à mão.]</p>
+        <p class="texto-apoio" style="margin-top: 14px;">[A DEFINIR: valores da Luméa.]</p>
+        <p class="texto-apoio" style="margin-top: 14px;">[A DEFINIR: parcerias, se houver.]</p>
+      </div>
+    </div>
+  </section>
+
+  <ProcessSteps />
+</Layout>
+
+<style>
+  .historia-pagina {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  @media (min-width: 720px) {
+    .historia-pagina {
+      grid-template-columns: 1fr 1.3fr;
+      align-items: center;
+    }
+  }
+</style>

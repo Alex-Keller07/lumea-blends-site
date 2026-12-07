@@ -1,0 +1,92 @@
+---
+import ProductCard from "./ProductCard.astro";
+
+interface Produto {
+  slug: string;
+  nome: string;
+  categoria: string;
+  ingredientes: string[];
+  tamanhos: { nome: string; preco: number | null }[];
+  novo?: boolean;
+}
+
+interface Props {
+  titulo: string;
+  rotulo?: string;
+  produtos: Produto[];
+  id: string;
+}
+
+const { titulo, rotulo, produtos, id } = Astro.props;
+---
+
+<section class="secao anima-entrada">
+  <div class="container">
+    <div class="cabecalho-secao">
+      <div>
+        {rotulo && <span class="rotulo">{rotulo}</span>}
+        <h2 class="titulo-secao">{titulo}</h2>
+      </div>
+      <div class="carrossel-produtos__controles">
+        <button class="carrossel-produtos__seta" data-direcao="-1" data-trilha={id} aria-label="Anterior">‹</button>
+        <button class="carrossel-produtos__seta" data-direcao="1" data-trilha={id} aria-label="Próximo">›</button>
+      </div>
+    </div>
+
+    <div class="carrossel-produtos__trilha" id={id}>
+      {produtos.map((produto) => (
+        <div class="carrossel-produtos__item">
+          <ProductCard produto={produto} />
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .carrossel-produtos__controles {
+    display: flex;
+    gap: 8px;
+  }
+
+  .carrossel-produtos__seta {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--cor-borda);
+    background: var(--cor-fundo);
+    font-size: 18px;
+  }
+
+  .carrossel-produtos__trilha {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 8px;
+    scrollbar-width: thin;
+  }
+
+  .carrossel-produtos__item {
+    flex: 0 0 240px;
+    scroll-snap-align: start;
+  }
+
+  @media (max-width: 480px) {
+    .carrossel-produtos__item {
+      flex-basis: 72%;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>(".carrossel-produtos__seta").forEach((botao) => {
+    botao.addEventListener("click", () => {
+      const trilha = document.getElementById(botao.dataset.trilha ?? "");
+      if (!trilha) return;
+      const item = trilha.querySelector<HTMLElement>(".carrossel-produtos__item");
+      const largura = item ? item.offsetWidth + 16 : trilha.clientWidth * 0.8;
+      trilha.scrollBy({ left: largura * Number(botao.dataset.direcao), behavior: "smooth" });
+    });
+  });
+</script>

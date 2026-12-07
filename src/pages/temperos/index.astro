@@ -1,0 +1,13 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import CategoryGrid from "../../components/CategoryGrid.astro";
+import produtos from "../../data/produtos.json";
+
+const produtosTemperos = produtos.filter((p) => p.categoria === "temperos");
+---
+
+<Layout titulo="Temperos" descricao="Luméa Temperos: temperos naturais feitos à mão, uma nova expressão de sabor.">
+  <Breadcrumb atual="Temperos" />
+  <CategoryGrid titulo="Temperos" produtos={produtosTemperos} />
+</Layout>

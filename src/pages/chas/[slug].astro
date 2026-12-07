@@ -1,0 +1,17 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ProductDetail from "../../components/ProductDetail.astro";
+import produtos from "../../data/produtos.json";
+
+export function getStaticPaths() {
+  return produtos
+    .filter((p) => p.categoria === "chas")
+    .map((produto) => ({ params: { slug: produto.slug }, props: { produto } }));
+}
+
+const { produto } = Astro.props;
+---
+
+<Layout titulo={produto.nome} descricao={produto.descricao}>
+  <ProductDetail produto={produto} nomeCategoria="Chás" />
+</Layout>

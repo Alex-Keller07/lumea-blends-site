@@ -1,0 +1,41 @@
+---
+import PlaceholderImage from "./PlaceholderImage.astro";
+
+const blocos = [
+  { nome: "Chás", texto: "Blends autorais para chimarrão e infusão.", href: "/chas/" },
+  { nome: "Temperos", texto: "Uma nova expressão de sabor.", href: "/temperos/" },
+  { nome: "Kits e Presentes", texto: "Para surpreender quem você ama.", href: "/kits-e-presentes/" },
+];
+---
+
+<section class="secao anima-entrada">
+  <div class="container grade-3">
+    {blocos.map((bloco) => (
+      <a href={bloco.href} class="bloco-categoria">
+        <PlaceholderImage ratio="1 / 1" />
+        <div class="bloco-categoria__texto">
+          <h3>{bloco.nome}</h3>
+          <p class="texto-apoio">{bloco.texto}</p>
+        </div>
+      </a>
+    ))}
+  </div>
+</section>
+
+<style>
+  .bloco-categoria {
+    display: block;
+    border-radius: var(--raio-card);
+    overflow: hidden;
+    border: 1px solid var(--cor-borda);
+  }
+
+  .bloco-categoria__texto {
+    padding: 16px;
+  }
+
+  .bloco-categoria__texto h3 {
+    font-size: 20px;
+    margin-bottom: 6px;
+  }
+</style>

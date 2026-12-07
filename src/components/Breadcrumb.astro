@@ -1,0 +1,33 @@
+---
+interface Props {
+  atual: string;
+}
+
+const { atual } = Astro.props;
+---
+
+<nav class="trilha" aria-label="Trilha de navegação">
+  <div class="container trilha__linha">
+    <a href="/">Início</a>
+    <span aria-hidden="true">&gt;</span>
+    <span aria-current="page">{atual}</span>
+  </div>
+</nav>
+
+<style>
+  .trilha {
+    padding: 16px 0 0;
+  }
+
+  .trilha__linha {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--cor-texto-suave);
+  }
+
+  .trilha__linha a:hover {
+    color: var(--cor-texto);
+  }
+</style>

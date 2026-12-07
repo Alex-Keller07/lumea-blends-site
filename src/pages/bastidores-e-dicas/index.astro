@@ -1,0 +1,81 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import PlaceholderImage from "../../components/PlaceholderImage.astro";
+import { videosBastidores } from "../../data/bastidores.js";
+---
+
+<Layout titulo="Bastidores & Dicas" descricao="Como a Luméa faz seus blends e como usar cada um no dia a dia.">
+  <Breadcrumb atual="Bastidores & Dicas" />
+
+  <section class="secao">
+    <div class="container">
+      <h1 class="titulo-secao">Bastidores & Dicas</h1>
+      <p class="texto-apoio" style="margin: 10px 0 24px;">
+        Processo artesanal e dicas de uso, direto da Luméa.
+      </p>
+
+      <div class="bastidores__filtros" role="group" aria-label="Filtrar vídeos">
+        <button class="botao botao--contorno botao--pequeno bastidores__filtro ativo" data-filtro="todos">
+          Todos
+        </button>
+        <button class="botao botao--contorno botao--pequeno bastidores__filtro" data-filtro="processo">
+          Como fazemos
+        </button>
+        <button class="botao botao--contorno botao--pequeno bastidores__filtro" data-filtro="uso">
+          Como usar
+        </button>
+      </div>
+
+      <div class="bastidores__grade grade-4" id="bastidores-grade">
+        {videosBastidores.map((video) => (
+          <div class="bastidores__item" data-categoria={video.categoria}>
+            <PlaceholderImage ratio="9 / 16" texto="Vídeo em breve" />
+            <p class="texto-apoio bastidores__legenda">{video.titulo}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .bastidores__filtros {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .bastidores__filtro.ativo {
+    background: var(--cor-botao);
+    color: var(--cor-botao-texto);
+  }
+
+  .bastidores__legenda {
+    margin-top: 8px;
+    font-size: 13px;
+  }
+
+  .bastidores__item.oculto {
+    display: none;
+  }
+</style>
+
+<script>
+  const botoes = document.querySelectorAll<HTMLButtonElement>(".bastidores__filtro");
+  const itens = document.querySelectorAll<HTMLElement>(".bastidores__item");
+
+  botoes.forEach((botao) => {
+    botao.addEventListener("click", () => {
+      botoes.forEach((b) => b.classList.remove("ativo"));
+      botao.classList.add("ativo");
+
+      const filtro = botao.dataset.filtro;
+      itens.forEach((item) => {
+        const mostra = filtro === "todos" || item.dataset.categoria === filtro;
+        item.classList.toggle("oculto", !mostra);
+      });
+    });
+  });
+</script>

@@ -1,0 +1,42 @@
+---
+import PlaceholderImage from "./PlaceholderImage.astro";
+---
+
+<section class="secao anima-entrada">
+  <div class="container historia">
+    <PlaceholderImage ratio="1 / 1" texto="Foto da criadora em breve" class="historia__foto" />
+    <div class="historia__texto">
+      <h2 class="titulo-secao">
+        Uma marca feita de <span class="destaque-palavra">cuidado</span>, ingrediente por ingrediente
+      </h2>
+      <p class="texto-apoio">[A DEFINIR: trecho curto da história da Luméa, contado em primeira pessoa.]</p>
+      <a href="/nossa-historia/" class="botao botao--contorno">Conheça nossa história</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .historia {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+
+  @media (min-width: 720px) {
+    .historia {
+      grid-template-columns: 1fr 1.2fr;
+    }
+  }
+
+  .historia__foto {
+    border-radius: var(--raio-card);
+  }
+
+  .historia__texto {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
+</style>

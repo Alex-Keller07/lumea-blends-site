@@ -1,0 +1,13 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import CategoryGrid from "../../components/CategoryGrid.astro";
+import produtos from "../../data/produtos.json";
+
+const produtosChas = produtos.filter((p) => p.categoria === "chas");
+---
+
+<Layout titulo="Chás" descricao="Blends autorais para chimarrão e infusão, feitos à mão pela Luméa.">
+  <Breadcrumb atual="Chás" />
+  <CategoryGrid titulo="Chás" produtos={produtosChas} />
+</Layout>
